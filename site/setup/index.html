@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Make your Tilewall · setup</title>
+<link rel="icon" href="/assets/icon.svg">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="setup">
+<header class="nav">
+  <a class="brand" href="/"><span class="logo"></span>tilewall</a>
+  <nav><a href="/">home</a><a href="/wall/#demo=1" target="_blank">full-screen demo</a><a href="https://github.com/" id="gh">github</a></nav>
+</header>
+
+<main class="setup-grid">
+  <form id="f" autocomplete="off" onsubmit="return false">
+    <h1>Make yours</h1>
+    <p class="lead">Everything you pick here goes into one link. Paste that link into the wallpaper app on your computer. No account, nothing saved on a server.</p>
+
+    <section>
+      <h2><i>01</i> Look</h2>
+      <label>Accent colour</label>
+      <div class="swatches" id="sw"></div>
+      <div class="row">
+        <div><label for="accent">Custom</label><input type="color" id="accent" value="#76b900"></div>
+        <div><label for="bri">Brightness <output id="briv">100%</output></label><input type="range" id="bri" min="30" max="100" step="5" value="100"></div>
+      </div>
+      <div class="row">
+        <div><label for="view">Show</label><select id="view"><option value="">Everything</option><option value="clock">Clock only (big)</option><option value="matrix">Matrix + agenda only</option></select></div>
+        <div><label for="fit">On odd screen shapes</label><select id="fit"><option value="">Fit (show all)</option><option value="fill">Fill (crop edges)</option></select></div>
+      </div>
+      <div class="row">
+        <div><label for="motion">Animation</label><select id="motion"><option value="">Full</option><option value="calm">Calm (less CPU)</option><option value="still">Still (only the time moves)</option></select></div>
+        <div class="checks">
+          <label class="ck"><input type="checkbox" id="live" checked> matrix keeps computing</label>
+          <label class="ck"><input type="checkbox" id="dim" checked> dim 1–6 am</label>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2><i>02</i> Clock &amp; weather</h2>
+      <div class="row">
+        <div><label for="city">City</label><input id="city" placeholder="auto (from your internet)"></div>
+        <div><label for="units">Temperature</label><select id="units"><option value="">°C</option><option value="f">°F</option></select></div>
+      </div>
+      <div class="checks inline">
+        <label class="ck"><input type="checkbox" id="c24"> 24-hour clock</label>
+        <label class="ck"><input type="checkbox" id="wx" checked> show weather</label>
+      </div>
+    </section>
+
+    <section>
+      <h2><i>03</i> Agenda <span class="opt">optional</span></h2>
+      <p class="hint">Paste your calendar's <b>iCal link</b>. Works with Google, Outlook, iCloud, Proton, Zoho, Fastmail, Yahoo. Up to 3.</p>
+      <div id="icsList"></div>
+      <details>
+        <summary>Where do I find my iCal link?</summary>
+        <div class="how">
+          <p><b>Google Calendar</b>: open calendar.google.com on a computer → ⚙ Settings → on the left, click your calendar under <i>Settings for my calendars</i> → scroll to <i>Integrate calendar</i> → copy <b>Secret address in iCal format</b>.</p>
+          <p><b>Outlook / Microsoft 365</b>: outlook.com → ⚙ Settings → Calendar → Shared calendars → <i>Publish a calendar</i> → pick a calendar, “Can view all details” → Publish → copy the <b>ICS</b> link.</p>
+          <p><b>iCloud</b>: Calendar app → right-click the calendar → Share Calendar → tick <i>Public Calendar</i> → copy the link (starts with webcal://, that's fine).</p>
+          <p class="warn">These links let anyone who has them read that calendar. Your Tilewall link will contain it, so don't post your link publicly.</p>
+        </div>
+      </details>
+    </section>
+
+    <section>
+      <h2><i>04</i> Tasks <span class="opt">optional</span></h2>
+      <div class="row">
+        <div class="grow"><label for="td">Todoist API token</label>
+          <div class="test"><input id="td" placeholder="40-character token" spellcheck="false"><button type="button" id="tdTest">test</button></div>
+          <small id="tdOut" class="out"></small></div>
+      </div>
+      <details>
+        <summary>Where's my Todoist token?</summary>
+        <div class="how"><p>todoist.com → Settings → Integrations → <b>Developer</b> → copy <i>API token</i>. Tilewall shows today's and overdue tasks, overdue first.</p></div>
+      </details>
+      <label for="tasks">…or just type a list (one per line)</label>
+      <textarea id="tasks" rows="3" placeholder="ship the side project&#10;2 DSA problems&#10;call home"></textarea>
+    </section>
+
+    <section>
+      <h2><i>05</i> Your line</h2>
+      <label for="tag">Big line</label><input id="tag" value="make it fast. profile it. ship it.">
+      <label for="sub">Small green line</label><input id="sub" value="registers → shared → L2 → HBM">
+    </section>
+  </form>
+
+  <aside class="side">
+    <div class="preview">
+      <div class="screen"><iframe id="pv" title="preview" src="/wall/#demo=1"></iframe></div>
+      <label class="ck small"><input type="checkbox" id="sample" checked> preview with sample agenda &amp; tasks</label>
+    </div>
+
+    <div class="link">
+      <label>Your link</label>
+      <div class="test"><input id="out" readonly><button type="button" id="copy">copy</button></div>
+      <small id="secret" class="warn" hidden>Contains your calendar / Todoist secret. Keep it to yourself.</small>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" data-os="win" class="on">Windows</button><button type="button" data-os="mac">macOS</button><button type="button" data-os="linux">Linux</button>
+    </div>
+    <div class="steps" data-os="win">
+      <ol>
+        <li>Install <b>Lively Wallpaper</b>: free, from the <a href="https://apps.microsoft.com/detail/9ntm2qc6qws7" target="_blank" rel="noopener">Microsoft Store</a>.</li>
+        <li>Copy your link above. In Lively click <b>+</b> (Add Wallpaper), paste the link into the URL box, press Enter.</li>
+        <li>Click the new wallpaper in Lively's library. Done.</li>
+        <li><i>Optional:</i> Lively → Settings → General → <b>Start with Windows</b>.</li>
+      </ol>
+      <p class="hint">Want to change settings later? Come back here, make a new link, replace it in Lively. Prefer an offline copy with a Customise panel? <a href="/downloads/tilewall-lively.zip">Download the Lively package</a> and drag the zip into Lively.</p>
+    </div>
+    <div class="steps" data-os="mac" hidden>
+      <ol>
+        <li>Install <b>Plash</b>: free, from the <a href="https://apps.apple.com/app/id1494023538" target="_blank" rel="noopener">Mac App Store</a> (needs a recent macOS).</li>
+        <li>Copy your link above. Click Plash's menu-bar icon → <b>Add Website</b> → paste the link → Add.</li>
+        <li><i>Optional:</i> to click the stopwatch, turn on <b>Browsing Mode</b> in Plash's menu. Turn on <i>Launch at login</i> in its settings.</li>
+      </ol>
+      <p class="hint">Older macOS that Plash doesn't support? Open your link in Safari, full screen it on a second monitor, or use the still image: right-click → Save, then set it as wallpaper.</p>
+    </div>
+    <div class="steps" data-os="linux" hidden>
+      <ol>
+        <li>Open a terminal and paste:</li>
+      </ol>
+      <div class="test cmd"><input id="cmd" readonly><button type="button" id="copyCmd">copy</button></div>
+      <ul class="notes">
+        <li><b>X11</b> (Mint, XFCE, MATE, Ubuntu on Xorg): fully animated.</li>
+        <li><b>Wayland</b> (new Ubuntu/Fedora GNOME, KDE): sets a fresh image of it as your wallpaper every minute. Desktop icons stay.</li>
+        <li>Later: <code>tilewall link 'NEW-LINK'</code> · <code>tilewall mode live|image</code> · <code>tilewall stop</code> · <code>tilewall uninstall</code></li>
+      </ul>
+      <p class="hint">Needs Python 3 + WebKitGTK (the script offers to install it). Read it first: <a href="/install.sh" target="_blank">install.sh</a>.</p>
+    </div>
+  </aside>
+</main>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SWATCHES = ['#76b900', '#00b4ff', '#ffb000', '#ff4fd8', '#ff5a4f', '#9b7bff', '#e6eae4'];
+const DEF = { tag: 'make it fast. profile it. ship it.', sub: 'registers → shared → L2 → HBM' };
+const origin = location.origin;
+
+// colour swatches
+for (const c of SWATCHES) {
+  const b = document.createElement('button'); b.type = 'button'; b.style.background = c; b.title = c;
+  b.onclick = () => { $('accent').value = c; update(); }; $('sw').append(b);
+}
+// calendar link inputs
+for (let i = 0; i < 3; i++) {
+  const d = document.createElement('div'); d.className = 'test ics';
+  d.innerHTML = `<input class="icsIn" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics" spellcheck="false"><button type="button">test</button><small class="out"></small>`;
+  d.querySelector('button').onclick = () => testIcs(d);
+  $('icsList').append(d);
+}
+
+function params(forPreview) {
+  const p = new URLSearchParams();
+  const accent = $('accent').value.toLowerCase();
+  if (accent !== '#76b900') p.set('accent', accent.slice(1));
+  if (+$('bri').value < 100) p.set('bri', $('bri').value);
+  for (const id of ['view', 'fit', 'motion', 'units']) if ($(id).value) p.set(id, $(id).value);
+  if (!$('live').checked) p.set('live', '0');
+  if (!$('dim').checked) p.set('dim', '0');
+  if ($('c24').checked) p.set('c24', '1');
+  if (!$('wx').checked) p.set('wx', '0');
+  if ($('city').value.trim()) p.set('city', $('city').value.trim());
+  const ics = [...document.querySelectorAll('.icsIn')].map(i => i.value.trim()).filter(Boolean);
+  const td = $('td').value.trim(), tasks = $('tasks').value.trim();
+  const sample = forPreview && $('sample').checked && !ics.length && !td && !tasks;
+  if (!sample) { ics.forEach(u => p.append('ics', u)); if (td) p.set('td', td); if (tasks) p.set('tasks', tasks); }
+  if ($('tag').value !== DEF.tag) p.set('tag', $('tag').value);
+  if ($('sub').value !== DEF.sub) p.set('sub', $('sub').value);
+  if (sample) p.set('demo', '1');
+  return { p, secret: !!(ics.length || td) };
+}
+let last = '';
+function update() {
+  $('briv').textContent = $('bri').value + '%';
+  document.querySelectorAll('#sw button').forEach(b => b.classList.toggle('on', b.title === $('accent').value.toLowerCase()));
+  const { p, secret } = params(false);
+  const link = `${origin}/wall/${p.toString() ? '#' + p.toString() : ''}`;
+  $('out').value = link;
+  $('cmd').value = `curl -fsSL ${origin}/install.sh | bash -s -- '${link.replace(/'/g, "'\\''")}'`;
+  $('secret').hidden = !secret;
+  const pv = '/wall/#' + params(true).p.toString();
+  if (pv !== last) { last = pv; $('pv').src = pv; }     // only the fragment changes: no reload, the page re-reads it
+  try { localStorage.setItem('tw.setup', JSON.stringify(save())); } catch (e) {}
+}
+function save() {
+  const o = {};
+  document.querySelectorAll('#f input, #f select, #f textarea, #sample').forEach((el, i) => { o[el.id || 'i' + i] = el.type === 'checkbox' ? el.checked : el.value; });
+  return o;
+}
+function restore() {
+  let o; try { o = JSON.parse(localStorage.getItem('tw.setup')); } catch (e) {}
+  if (!o) return;
+  document.querySelectorAll('#f input, #f select, #f textarea, #sample').forEach((el, i) => {
+    const v = o[el.id || 'i' + i]; if (v === undefined) return;
+    if (el.type === 'checkbox') el.checked = v; else el.value = v;
+  });
+}
+async function post(path, body) {
+  const r = await fetch(path, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'text/plain' } });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j;
+}
+async function testIcs(d) {
+  const u = d.querySelector('input').value.trim(), out = d.querySelector('.out');
+  if (!u) { out.textContent = 'paste a link first'; return; }
+  out.textContent = 'checking…'; out.className = 'out';
+  try {
+    const j = await post('/api/ics', { urls: [u] });
+    if (j.errors.length) throw new Error(j.errors[0].error);
+    out.textContent = `works · ${j.events.length} event${j.events.length === 1 ? '' : 's'} in the next 7 days`; out.className = 'out ok';
+  } catch (e) { out.textContent = String(e.message || e); out.className = 'out bad'; }
+}
+$('tdTest').onclick = async () => {
+  const out = $('tdOut'); out.textContent = 'checking…'; out.className = 'out';
+  try { const j = await post('/api/todoist', { token: $('td').value.trim() }); out.textContent = `works · ${j.tasks.length} task${j.tasks.length === 1 ? '' : 's'} today/overdue`; out.className = 'out ok'; }
+  catch (e) { out.textContent = String(e.message || e); out.className = 'out bad'; }
+};
+async function copy(id, btn) {
+  const el = $(id); el.select();
+  try { await navigator.clipboard.writeText(el.value); } catch (e) { document.execCommand('copy'); }
+  btn.textContent = 'copied'; setTimeout(() => btn.textContent = 'copy', 1400);
+}
+$('copy').onclick = e => copy('out', e.target);
+$('copyCmd').onclick = e => copy('cmd', e.target);
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.steps').forEach(s => s.hidden = s.dataset.os !== b.dataset.os);
+});
+const ua = navigator.userAgent;
+const guess = /Mac/.test(ua) ? 'mac' : /Linux|X11/.test(ua) && !/Android/.test(ua) ? 'linux' : 'win';
+document.querySelector(`.tabs button[data-os="${guess}"]`).click();
+restore();
+$('f').addEventListener('input', update);
+$('sample').addEventListener('change', update);
+update();
+</script>
+</body>
+</html>

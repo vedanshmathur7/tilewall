@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tilewall · a live wallpaper that runs a matmul</title>
+<meta name="description" content="A free live wallpaper for Windows, macOS and Linux: a tiled matrix multiply that keeps computing, an analog clock drawn in the same tiles, weather, your agenda and tasks.">
+<meta property="og:title" content="Tilewall: my desktop runs a matmul">
+<meta property="og:description" content="Live wallpaper for Windows, macOS & Linux. Tiled GEMM + tile clock + weather + agenda + tasks. Free, open source, no account.">
+<meta property="og:image" content="/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/icon.svg">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="/"><span class="logo"></span>tilewall</a>
+  <nav><a href="#whats-on-it">what's on it</a><a href="#install">install</a><a href="/setup/">setup</a><a href="https://github.com/" class="gh">github</a></nav>
+</header>
+
+<section class="hero">
+  <div>
+    <div class="kicker">LIVE WALLPAPER · FREE · OPEN SOURCE</div>
+    <h1>Your desktop,<br>running a <em>matmul</em>.</h1>
+    <p>A tiled GEMM kernel that keeps computing, tile by tile. An analog clock drawn in the same tiles whose dial is your next 12 hours of weather. Your agenda and tasks, quietly in the corners.</p>
+    <div class="cta">
+      <a class="btn" href="/setup/">Make yours · 2 min →</a>
+      <a class="btn ghost" href="/wall/#demo=1" target="_blank">Full-screen demo</a>
+    </div>
+    <div class="os"><b>Windows</b> via Lively · <b>macOS</b> via Plash · <b>Linux</b> one command</div>
+  </div>
+  <div class="monitor">
+    <div class="screen"><iframe src="/wall/#demo=1&city=bengaluru" title="Tilewall live demo" loading="eager"></iframe></div>
+    <div class="stand"></div>
+  </div>
+</section>
+
+<section class="band" id="whats-on-it">
+  <h2 class="reveal">What's on it</h2>
+  <p class="sub reveal">Everything is drawn in one visual language: 36&nbsp;px tiles, one accent colour, glow only where something is happening.</p>
+  <div class="feats">
+    <article class="feat reveal"><img src="/assets/feat-matrix.png" alt="Tiled matrix multiply"><div><h3><i>C = A × B</i>a kernel you can watch</h3><p>A row of A and a column of B stream into one output tile, k-tile by k-tile, like a CUDA thread block. Then it moves on. When C is full it wipes and starts over.</p></div></article>
+    <article class="feat reveal"><img src="/assets/feat-clock.png" alt="Tile clock"><div><h3><i>12h × 60m</i>a clock that forecasts</h3><p>Hands are written outward from the hub every minute. The 12 big tiles are the next 12 hours of temperature, the dots are rain chance. AQI, sunrise and sunset in the corners.</p></div></article>
+    <article class="feat reveal"><img src="/assets/feat-agenda.png" alt="Agenda and tasks"><div><h3><i>agenda + tasks</i>without opening anything</h3><p>Paste an iCal link (Google, Outlook, iCloud…) and a Todoist token, or type a list. The current meeting fills up as it runs, and a meeting starting soon takes over the clock's subtitle.</p></div></article>
+    <article class="feat reveal"><img src="/assets/feat-colors.png" alt="Colour variants"><div><h3><i>yours</i>any colour, any line</h3><p>Pick an accent, write your own tagline, show the clock only, calm the motion down. It all lives in one link you paste into the wallpaper app.</p></div></article>
+  </div>
+</section>
+
+<section class="band" id="install">
+  <h2 class="reveal">Install in two minutes</h2>
+  <p class="sub reveal">Make your link on the <a href="/setup/">setup page</a>, then:</p>
+  <div class="install">
+    <div class="card reveal"><h3>Windows</h3><div class="app">Lively Wallpaper (free)</div><ol><li>Install Lively from the <a href="https://apps.microsoft.com/detail/9ntm2qc6qws7" target="_blank" rel="noopener">Microsoft Store</a>.</li><li>Click <b>+</b>, paste your link.</li><li>Click the wallpaper. Done.</li></ol></div>
+    <div class="card reveal"><h3>macOS</h3><div class="app">Plash (free)</div><ol><li>Install Plash from the <a href="https://apps.apple.com/app/id1494023538" target="_blank" rel="noopener">Mac App Store</a>.</li><li>Menu bar → <b>Add Website</b>.</li><li>Paste your link. Done.</li></ol></div>
+    <div class="card reveal"><h3>Linux</h3><div class="app">one command</div><ol><li>Copy the command from the setup page.</li><li>Paste it in a terminal.</li><li>Animated on X11; refreshed every minute on Wayland.</li></ol></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="priv">
+    <div class="reveal"><h3>No account</h3><p>Your settings live in your link, after the <code>#</code>. That part of a URL is never sent to any server.</p></div>
+    <div class="reveal"><h3>Nothing stored</h3><p>Calendar and Todoist requests pass through a stateless function that fetches, trims and forgets. Read the code; it's ~100 lines.</p></div>
+    <div class="reveal"><h3>Light</h3><p>It only draws when something moves. Calm mode is lighter still, and wallpaper apps pause it while you game or watch full-screen.</p></div>
+  </div>
+</section>
+
+<footer><span>tilewall · made by Vedansh Mathur · MIT</span><span>weather: open-meteo.com · font: JetBrains Mono (OFL)</span></footer>
+
+<script>
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(el); });
+</script>
+</body>
+</html>

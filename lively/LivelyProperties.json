@@ -1,0 +1,143 @@
+{
+  "lblLook": {
+    "type": "label",
+    "value": "LOOK"
+  },
+  "accent": {
+    "type": "color",
+    "value": "#76B900",
+    "text": "Accent colour"
+  },
+  "brightness": {
+    "type": "slider",
+    "value": 100,
+    "min": 30,
+    "max": 100,
+    "step": 5,
+    "text": "Brightness %"
+  },
+  "view": {
+    "type": "dropdown",
+    "value": 0,
+    "text": "Show",
+    "items": [
+      "Everything",
+      "Clock only (big)",
+      "Matrix + agenda only"
+    ]
+  },
+  "fit": {
+    "type": "dropdown",
+    "value": 0,
+    "text": "Screen shape",
+    "items": [
+      "Fit (show all)",
+      "Fill (crop edges)"
+    ]
+  },
+  "motion": {
+    "type": "dropdown",
+    "value": 0,
+    "text": "Animation",
+    "items": [
+      "Full",
+      "Calm (less CPU)",
+      "Still (only the time moves)"
+    ]
+  },
+  "matrixLive": {
+    "type": "checkbox",
+    "value": true,
+    "text": "Matrix keeps computing"
+  },
+  "nightDim": {
+    "type": "checkbox",
+    "value": true,
+    "text": "Dim 1-6 am"
+  },
+  "lblClock": {
+    "type": "label",
+    "value": "CLOCK + WEATHER"
+  },
+  "clock24": {
+    "type": "checkbox",
+    "value": false,
+    "text": "24-hour clock"
+  },
+  "showWeather": {
+    "type": "checkbox",
+    "value": true,
+    "text": "Show weather"
+  },
+  "city": {
+    "type": "textbox",
+    "value": "",
+    "text": "City (empty = automatic)"
+  },
+  "units": {
+    "type": "dropdown",
+    "value": 0,
+    "text": "Temperature",
+    "items": [
+      "Celsius",
+      "Fahrenheit"
+    ]
+  },
+  "refreshWeather": {
+    "type": "button",
+    "value": "Weather refresh",
+    "text": "Wrong location? press"
+  },
+  "lblAgenda": {
+    "type": "label",
+    "value": "AGENDA + TASKS"
+  },
+  "ics": {
+    "type": "textbox",
+    "value": "",
+    "text": "Calendar iCal link(s), space-separated"
+  },
+  "todoist": {
+    "type": "textbox",
+    "value": "",
+    "text": "Todoist API token"
+  },
+  "tasks": {
+    "type": "textbox",
+    "value": "",
+    "text": "Or your own tasks, separated by ;"
+  },
+  "lblSw": {
+    "type": "label",
+    "value": "STOPWATCH (you can also click it on the wallpaper)"
+  },
+  "swToggle": {
+    "type": "button",
+    "value": "Start / Pause",
+    "text": "Stopwatch"
+  },
+  "swLap": {
+    "type": "button",
+    "value": "Lap",
+    "text": "Lap"
+  },
+  "swReset": {
+    "type": "button",
+    "value": "Reset",
+    "text": "Reset"
+  },
+  "lblText": {
+    "type": "label",
+    "value": "YOUR LINE"
+  },
+  "tagline": {
+    "type": "textbox",
+    "value": "make it fast. profile it. ship it.",
+    "text": "Big line"
+  },
+  "subline": {
+    "type": "textbox",
+    "value": "registers → shared → L2 → HBM",
+    "text": "Small green line"
+  }
+}

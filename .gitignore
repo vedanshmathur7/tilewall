@@ -1,0 +1,8 @@
+node_modules/
+site/node_modules/
+promo/out/frames/
+promo/out/frames.txt
+.vercel
+promo/out/
+promo/shots/*
+!promo/shots/hero-1920.png

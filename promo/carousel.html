@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- LinkedIn carousel: 7 slides of 1080x1350. make_carousel.py screenshots each .s and joins them into a PDF. -->
+<style>
+@font-face{font-family:JBM;font-weight:300;src:url(/wall/fonts/jbm-light.woff2)}
+@font-face{font-family:JBM;font-weight:400;src:url(/wall/fonts/jbm-regular.woff2)}
+@font-face{font-family:JBM;font-weight:500;src:url(/wall/fonts/jbm-medium.woff2)}
+body{margin:0;background:#000}
+.s{position:relative;width:1080px;height:1350px;overflow:hidden;background:#0b0f0c;color:#e6eae4;font-family:JBM,monospace;
+  background-image:linear-gradient(#141b14 1px,transparent 1px),linear-gradient(90deg,#141b14 1px,transparent 1px);background-size:36px 36px;margin-bottom:20px}
+.s::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 20%,rgba(11,15,12,.85) 75%);pointer-events:none}
+.in{position:absolute;inset:0;padding:96px 80px;z-index:1;display:flex;flex-direction:column}
+.k{font-size:24px;color:#76b900;letter-spacing:1.5px}.k::before{content:"";display:inline-block;width:5px;height:20px;background:#76b900;margin-right:14px;vertical-align:-2px}
+h1{font-weight:500;font-size:88px;line-height:1.02;margin:28px 0 0;letter-spacing:-1.5px}
+h2{font-weight:500;font-size:62px;line-height:1.06;margin:26px 0 0;letter-spacing:-1px}
+em{font-style:normal;color:#9be000;text-shadow:0 0 30px rgba(118,185,0,.5)}
+p{font-size:30px;line-height:1.42;color:#a3a9a1;margin:28px 0 0}
+img{display:block;width:100%;border:1px solid #263226;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.fig{margin-top:auto}
+ul{list-style:none;padding:0;margin:34px 0 0}li{font-size:29px;line-height:1.4;color:#a3a9a1;margin:0 0 18px;padding-left:44px;position:relative}
+li::before{content:"";position:absolute;left:0;top:12px;width:18px;height:18px;background:#2a3d14;outline:1px solid #3b5a17}
+li b{color:#e6eae4;font-weight:500;white-space:nowrap}
+.n{position:absolute;bottom:52px;right:80px;font-size:22px;color:#5d635c;z-index:2}
+.swipe{position:absolute;bottom:52px;left:80px;font-size:24px;color:#76b900;z-index:2}
+.os{display:grid;grid-template-columns:1fr;gap:22px;margin-top:44px}
+.os>div{border:1px solid #263226;border-left:4px solid #76b900;background:rgba(16,22,15,.9);padding:26px 30px}
+.os h3{margin:0;font-weight:500;font-size:36px}.os .a{font-size:22px;color:#76b900;margin:6px 0 10px}.os p{margin:0;font-size:26px}
+.logo{width:56px;height:56px;background:#76b900;box-shadow:0 0 50px #76b900}
+.url{display:inline-block;margin-top:40px;font-size:40px;color:#9be000;border:2px solid #2c3a2d;padding:16px 30px}
+.tech{display:grid;grid-template-columns:1fr 1fr;gap:20px 40px;margin-top:40px}
+.tech div{font-size:25px;color:#a3a9a1;border-top:2px solid #2a3d14;padding-top:14px}.tech b{display:block;color:#e6eae4;font-weight:500;font-size:28px;margin-bottom:4px}
+</style></head><body>
+
+<section class="s"><div class="in">
+  <div class="k">SIDE PROJECT</div>
+  <h1>my desktop<br>runs a <em>matmul</em>.</h1>
+  <p>So I turned my wallpaper into a live one anyone can use: Windows, macOS, Linux.</p>
+  <div class="fig"><img src="/promo/shots/hero-1920.png"></div>
+</div><div class="swipe">swipe →</div><div class="n">1/7</div></section>
+
+<section class="s"><div class="in">
+  <div class="k">LEFT HALF</div>
+  <h2>a tiled GEMM<br>you can watch</h2>
+  <ul>
+    <li>A row of <b>A</b> and a column of <b>B</b> stream into one tile of <b>C</b>, one k-tile at a time.</li>
+    <li>Exactly how a CUDA thread block loads shared-memory tiles. The label even says <b>blockIdx · k-tile 4/6</b>.</li>
+    <li>When C is full, it wipes diagonally and starts over.</li>
+  </ul>
+  <div class="fig"><img src="/assets/feat-matrix.png"></div>
+</div><div class="n">2/7</div></section>
+
+<section class="s"><div class="in">
+  <div class="k">RIGHT HALF</div>
+  <h2>a clock that<br>forecasts</h2>
+  <ul>
+    <li>Hands are <b>written outward</b> from the hub each minute; the old one fades back.</li>
+    <li>The 12 big tiles = <b>next 12 hours</b> of temperature. Dots = rain chance.</li>
+    <li>AQI meter, sunrise/sunset track, and a <b>wave</b> round the dial every minute.</li>
+  </ul>
+  <div class="fig"><img src="/assets/feat-clock.png"></div>
+</div><div class="n">3/7</div></section>
+
+<section class="s"><div class="in">
+  <div class="k">CORNERS</div>
+  <h2>agenda + tasks,<br>no app to open</h2>
+  <ul>
+    <li>Paste any <b>iCal link</b>: Google, Outlook, iCloud, Proton…</li>
+    <li><b>Todoist</b> token, or just type a list.</li>
+    <li>The meeting that's on <b>fills up</b> as it runs. One starting soon takes over the clock's subtitle.</li>
+  </ul>
+  <div class="fig"><img src="/assets/feat-agenda.png"></div>
+</div><div class="n">4/7</div></section>
+
+<section class="s"><div class="in">
+  <div class="k">MAKE IT YOURS</div>
+  <h2>any colour.<br>your own line.</h2>
+  <p>Accent, tagline, clock-only view, calm motion, 24h, units. Everything goes into one link, made on a setup page with a live preview.</p>
+  <div class="fig"><img src="/assets/feat-colors.png"></div>
+</div><div class="n">5/7</div></section>
+
+<section class="s"><div class="in">
+  <div class="k">INSTALL</div>
+  <h2>two minutes,<br>three platforms</h2>
+  <div class="os">
+    <div><h3>Windows</h3><div class="a">Lively Wallpaper · free</div><p>Click +, paste your link. Done.</p></div>
+    <div><h3>macOS</h3><div class="a">Plash · free</div><p>Add Website, paste your link. Done.</p></div>
+    <div><h3>Linux</h3><div class="a">one command</div><p>Live on X11. On Wayland it refreshes your wallpaper every minute.</p></div>
+  </div>
+</div><div class="n">6/7</div></section>
+
+<section class="s"><div class="in">
+  <div class="logo"></div>
+  <h2>how it's built</h2>
+  <div class="tech">
+    <div><b>one canvas page</b>draws only when something moves</div>
+    <div><b>settings in the #fragment</b>never reach a server, no account</div>
+    <div><b>stateless functions</b>iCal + Todoist: fetch, trim, forget</div>
+    <div><b>Open-Meteo</b>weather + AQI, no API key</div>
+  </div>
+  <p style="margin-top:56px">Free and open source. Make yours:</p>
+  <div><span class="url" id="url">tilewall.vercel.app</span></div>
+  <p style="font-size:26px">Feedback welcome, especially from GPU folks: what else should the matrix show?</p>
+</div><div class="n">7/7</div></section>
+
+<script>const s = new URLSearchParams(location.search).get('site'); if (s) document.getElementById('url').textContent = s;</script>
+</body></html>

@@ -1,0 +1,10 @@
+{
+  "name": "tilewall-site",
+  "private": true,
+  "description": "Tilewall: site, wallpaper page and two stateless API functions",
+  "license": "MIT",
+  "dependencies": {
+    "ical-expander": "^3.1.0"
+  },
+  "engines": { "node": ">=18" }
+}

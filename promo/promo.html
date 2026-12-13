@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- 1080x1350 promo film. Loaded by record.py, which screencasts it. ?site=tilewall.vercel.app -->
+<style>
+@font-face{font-family:JBM;font-weight:300;src:url(/wall/fonts/jbm-light.woff2)}
+@font-face{font-family:JBM;font-weight:400;src:url(/wall/fonts/jbm-regular.woff2)}
+@font-face{font-family:JBM;font-weight:500;src:url(/wall/fonts/jbm-medium.woff2)}
+html,body{margin:0;width:1080px;height:1350px;overflow:hidden;background:#0b0f0c;color:#e6eae4;font-family:JBM,monospace}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;will-change:transform}
+#stage iframe{width:1920px;height:1080px;border:0;display:block}
+.cap{position:absolute;left:72px;right:72px;opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.cap.on{opacity:1;transform:none}
+.top{top:120px}.bot{bottom:130px}
+h1{font-weight:500;font-size:76px;line-height:1.04;margin:0;letter-spacing:-1px}
+h1 em{font-style:normal;color:var(--g,#9be000);text-shadow:0 0 30px rgba(118,185,0,.5)}
+h2{font-weight:500;font-size:50px;line-height:1.1;margin:0 0 14px}
+p{font-size:28px;color:#9aa098;margin:0;line-height:1.35}
+.k{font-size:24px;color:#76b900;letter-spacing:1px;margin-bottom:18px}
+.k::before{content:"";display:inline-block;width:5px;height:20px;background:#76b900;margin-right:14px;vertical-align:-2px}
+.end{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:#0b0f0c;opacity:0;transition:opacity .7s}
+.end.on{opacity:1}
+.end .logo{width:64px;height:64px;background:#76b900;box-shadow:0 0 60px #76b900;margin-bottom:46px}
+.end h1{font-size:84px}.end p{margin-top:26px;font-size:32px}
+.end .url{margin-top:60px;font-size:40px;color:#9be000;border:2px solid #2c3a2d;padding:18px 34px}
+.end .os{margin-top:40px;font-size:30px;color:#e6eae4;letter-spacing:1px}
+.shade{position:absolute;left:0;right:0;height:420px;pointer-events:none}
+.shade.t{top:0;background:linear-gradient(#0b0f0c 30%,transparent)}.shade.b{bottom:0;background:linear-gradient(transparent,#0b0f0c 65%)}
+</style></head>
+<body>
+<div id="stage"><iframe id="w"></iframe></div>
+<div class="shade t"></div><div class="shade b"></div>
+<div class="cap top" id="c0"><div class="k">MY WALLPAPER</div><h1>my desktop<br>runs a <em>matmul</em>.</h1></div>
+<div class="cap bot" id="c1"><h2>C = A × B</h2><p>a row of A and a column of B stream into one output tile, k-tile by k-tile. like a CUDA thread block.</p></div>
+<div class="cap bot" id="c2"><h2>a clock that forecasts</h2><p>drawn in the same tiles. the 12 big tiles are the next 12 hours of weather. every minute, a wave.</p></div>
+<div class="cap bot" id="c3"><h2>agenda + tasks</h2><p>any calendar link, Todoist or a plain list. the meeting that's on fills up as it runs.</p></div>
+<div class="cap top" id="c4"><h2>any colour.<br>your own line.</h2></div>
+<div class="end" id="end"><div class="logo"></div><h1>tilewall</h1><p>free · open source · no account</p><div class="os">Windows · macOS · Linux</div><div class="url" id="url"></div></div>
+<script>
+const Q = new URLSearchParams(location.search);
+const site = Q.get('site') || 'tilewall.vercel.app';
+document.getElementById('url').textContent = site;
+const base = `/wall/?at=${Q.get('at') || '2026-12-14T10:07:49'}#demo=1&city=bengaluru`;
+const w = document.getElementById('w'), st = document.getElementById('stage');
+w.src = base;
+// camera: show design rect [x, y, width] of the 1920x1080 wallpaper, centred at vertical position cy of the 1080x1350 frame
+function cam(x, y, wd, cy, dur) {
+  const s = 1080 / wd;
+  st.style.transition = dur ? `transform ${dur}s cubic-bezier(.65,0,.35,1)` : 'none';
+  st.style.transform = `translate(${-x * s}px, ${cy - (y + (wd * 9 / 16) / 2) * s}px) scale(${s})`;
+}
+const cap = (id, on) => document.getElementById(id).classList.toggle('on', on);
+const hash = h => { w.src = base + h; };
+const T = [
+  [0.0, () => { cam(0, 0, 1920, 760, 0); cap('c0', true); }],
+  [3.4, () => { cap('c0', false); cam(70, 300, 980, 560, 1.6); }],
+  [4.6, () => cap('c1', true)],
+  [9.2, () => { cap('c1', false); cam(1030, 80, 880, 560, 1.6); }],
+  [10.4, () => cap('c2', true)],
+  [16.0, () => { cap('c2', false); cam(30, 50, 1040, 560, 1.6); }],
+  [17.2, () => cap('c3', true)],
+  [21.0, () => { cap('c3', false); cam(0, 0, 1920, 820, 1.4); }],
+  [22.0, () => cap('c4', true)],
+  [22.3, () => hash('&accent=00b4ff')], [23.1, () => hash('&accent=ffb000')], [23.9, () => hash('&accent=ff4fd8')],
+  [24.7, () => hash('&accent=9b7bff&tag=' + encodeURIComponent('stay curious. ship often.'))], [25.5, () => hash('')],
+  [26.4, () => { cap('c4', false); document.getElementById('end').classList.add('on'); }],
+  [30.5, () => { window.__done = true; }],
+];
+window.start = () => { const t0 = performance.now(); T.forEach(([t, f]) => setTimeout(f, t * 1000)); window.__t0 = t0; };
+cam(0, 0, 1920, 760, 0);
+</script>
+</body></html>

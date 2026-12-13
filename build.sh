@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Build: bake the site URL (+ GitHub URL) into the files that need it, make the Lively zip and thumbnail.
+#   ./build.sh https://your-site.vercel.app [https://github.com/you/tilewall]
+set -euo pipefail
+cd "$(dirname "$0")"
+SITE="${1:?usage: ./build.sh https://your-site [github-url]}"; SITE="${SITE%/}"
+GH="${2:-}"
+# lines marked "replaced by build.sh" get the new URL
+sed -i -E "/replaced by build\.sh/ s#https?://[^'\"/}]+#${SITE}#" site/wall/index.html site/linux/tilewall.py site/install.sh
+sed -i -E "s#https://[a-z0-9.-]+/install\.sh#${SITE}/install.sh#" site/install.sh
+if [ -n "$GH" ]; then sed -i -E "s#href=\"https://github\.com/[^\"]*\"#href=\"${GH}\"#g" site/index.html site/setup/index.html; fi
+# Lively package (offline copy with the Customise panel)
+TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+cp site/wall/index.html "$TMP/"; cp -r site/wall/fonts "$TMP/"; cp lively/LivelyInfo.json lively/LivelyProperties.json "$TMP/"
+cp fonts-OFL.txt "$TMP/fonts/OFL.txt"
+python3 -c "from PIL import Image; Image.open('promo/shots/hero-1920.png').convert('RGB').resize((640,360), Image.LANCZOS).save('$TMP/thumbnail.jpg', quality=88)"
+rm -f site/downloads/tilewall-lively.zip
+(cd "$TMP" && zip -q -r -X "$OLDPWD/site/downloads/tilewall-lively.zip" .)
+echo "built for $SITE"; grep -n "replaced by build.sh" site/wall/index.html site/linux/tilewall.py site/install.sh
