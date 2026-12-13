@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tilewall for Linux.
-#   curl -fsSL https://tilewall.vercel.app/install.sh | bash -s -- 'YOUR-LINK'
+#   curl -fsSL https://tilewall.vercel.app/install.sh | bash -s -- 'YOUR-LINK' ['SECOND-SCREEN-LINK']
 # What it does (all in your home folder, no root, except the optional WebKitGTK install):
 #   ~/.local/share/tilewall/tilewall.py   the app
 #   ~/.local/bin/tilewall                 the command
@@ -10,6 +10,7 @@
 set -euo pipefail
 SITE="${TILEWALL_SITE:-https://tilewall.vercel.app}"      # replaced by build.sh
 LINK="${1:-$SITE/wall/}"
+LINK2="${2:-}"
 G=$'\e[38;2;118;185;0m'; D=$'\e[2m'; R=$'\e[0m'
 say() { printf '%s▌%s %s\n' "$G" "$R" "$*"; }
 ask() { local a; if [ -r /dev/tty ]; then read -r -p "$1 [Y/n] " a </dev/tty || a=n; else a=n; fi; [[ -z "$a" || "$a" =~ ^[Yy] ]]; }
@@ -52,6 +53,7 @@ T="$HOME/.local/bin/tilewall"
 
 "$T" stop >/dev/null 2>&1 || true
 "$T" link "$LINK" >/dev/null
+if [ -n "$LINK2" ]; then "$T" link 2 "$LINK2" >/dev/null; else "$T" link 2 off >/dev/null; fi
 "$T" autostart
 "$T" start
 
@@ -61,6 +63,7 @@ if [ "${XDG_SESSION_TYPE:-}" = "wayland" ]; then
 else
   say "X11: running live. It sits over desktop icons; prefer icons? ${D}tilewall mode image${R}"
 fi
+[ -n "$LINK2" ] && say "two screens: link 1 on your main screen, link 2 on the other one. ${D}tilewall screens${R}"
 say "starts by itself at login."
 echo "  ${D}change link:${R} tilewall link 'NEW-LINK'   ${D}stop:${R} tilewall stop   ${D}remove:${R} tilewall uninstall"
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) echo "  ${D}(open a new terminal for the 'tilewall' command, or use $T)${R}";; esac

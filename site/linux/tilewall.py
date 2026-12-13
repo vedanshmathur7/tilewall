@@ -2,12 +2,14 @@
 """Tilewall for Linux: puts your Tilewall link on the desktop.
 
   tilewall link 'URL'          set your link (make one at the setup page)
+  tilewall link 2 'URL'        a different link for your second screen (tilewall link 2 off: same as screen 1)
   tilewall mode auto|live|image
         live  = an animated window under everything (X11; covers desktop icons)
         image = a fresh picture of it set as your wallpaper every minute (works on Wayland, keeps icons)
         auto  = live on X11, image on Wayland (default)
   tilewall start | stop | restart | status
   tilewall uninstall
+  tilewall screens             list your screens (screen 1 = your main one)
   tilewall snapshot out.png [WIDTHxHEIGHT]    render one picture and exit
 
 Needs Python 3, PyGObject and WebKitGTK (gir1.2-webkit2-4.1 on Debian/Ubuntu/Mint).
@@ -78,9 +80,11 @@ def sh(*a):
 def get_wallpaper():
     d = desktop()
     if 'cinnamon' in d:
-        return {'kind': 'cinnamon', 'uri': sh('gsettings', 'get', 'org.cinnamon.desktop.background', 'picture-uri').stdout.strip()}
+        return {'kind': 'cinnamon', 'uri': sh('gsettings', 'get', 'org.cinnamon.desktop.background', 'picture-uri').stdout.strip(),
+                'opt': sh('gsettings', 'get', 'org.cinnamon.desktop.background', 'picture-options').stdout.strip()}
     if 'mate' in d:
-        return {'kind': 'mate', 'file': sh('gsettings', 'get', 'org.mate.background', 'picture-filename').stdout.strip()}
+        return {'kind': 'mate', 'file': sh('gsettings', 'get', 'org.mate.background', 'picture-filename').stdout.strip(),
+                'opt': sh('gsettings', 'get', 'org.mate.background', 'picture-options').stdout.strip()}
     if 'xfce' in d:
         props = [p for p in sh('xfconf-query', '-c', 'xfce4-desktop', '-l').stdout.split() if p.endswith('last-image')]
         return {'kind': 'xfce', 'props': {p: sh('xfconf-query', '-c', 'xfce4-desktop', '-p', p).stdout.strip() for p in props}}
@@ -88,16 +92,26 @@ def get_wallpaper():
         return {'kind': 'kde'}
     return {'kind': 'gnome',
             'uri': sh('gsettings', 'get', 'org.gnome.desktop.background', 'picture-uri').stdout.strip(),
-            'dark': sh('gsettings', 'get', 'org.gnome.desktop.background', 'picture-uri-dark').stdout.strip()}
+            'dark': sh('gsettings', 'get', 'org.gnome.desktop.background', 'picture-uri-dark').stdout.strip(),
+            'opt': sh('gsettings', 'get', 'org.gnome.desktop.background', 'picture-options').stdout.strip()}
 
 
-def set_wallpaper(path):
+def can_span():
+    """desktops where one wide picture can cover all screens"""
+    d = desktop()
+    return 'cinnamon' in d or 'mate' in d or ('kde' not in d and 'plasma' not in d and 'xfce' not in d
+                                              and shutil.which('gsettings') and 'gnome' in sh('gsettings', 'list-schemas').stdout)
+
+
+def set_wallpaper(path, span=False):
     uri = 'file://' + str(path)
     d = desktop()
+    opt = 'spanned' if span else 'zoom'
     if 'cinnamon' in d:
-        sh('gsettings', 'set', 'org.cinnamon.desktop.background', 'picture-options', 'zoom')
+        sh('gsettings', 'set', 'org.cinnamon.desktop.background', 'picture-options', opt)
         sh('gsettings', 'set', 'org.cinnamon.desktop.background', 'picture-uri', uri)
     elif 'mate' in d:
+        sh('gsettings', 'set', 'org.mate.background', 'picture-options', opt)
         sh('gsettings', 'set', 'org.mate.background', 'picture-filename', str(path))
     elif 'xfce' in d:
         for p in [p for p in sh('xfconf-query', '-c', 'xfce4-desktop', '-l').stdout.split() if p.endswith('last-image')]:
@@ -105,7 +119,7 @@ def set_wallpaper(path):
     elif 'kde' in d or 'plasma' in d:
         sh('plasma-apply-wallpaperimage', str(path))
     elif shutil.which('gsettings') and 'gnome' in sh('gsettings', 'list-schemas').stdout:
-        sh('gsettings', 'set', 'org.gnome.desktop.background', 'picture-options', 'zoom')
+        sh('gsettings', 'set', 'org.gnome.desktop.background', 'picture-options', opt)
         sh('gsettings', 'set', 'org.gnome.desktop.background', 'picture-uri', uri)
         sh('gsettings', 'set', 'org.gnome.desktop.background', 'picture-uri-dark', uri)
     elif shutil.which('feh'):
@@ -118,6 +132,9 @@ def restore_wallpaper():
         return
     w = json.loads(f.read_text())
     strip = lambda s: s.strip("'")
+    schema = {'cinnamon': 'org.cinnamon.desktop.background', 'mate': 'org.mate.background', 'gnome': 'org.gnome.desktop.background'}
+    if w.get('opt') and w['kind'] in schema:
+        sh('gsettings', 'set', schema[w['kind']], 'picture-options', strip(w['opt']))
     if w['kind'] == 'cinnamon' and w.get('uri'):
         sh('gsettings', 'set', 'org.cinnamon.desktop.background', 'picture-uri', strip(w['uri']))
     elif w['kind'] == 'mate' and w.get('file'):
@@ -157,6 +174,20 @@ def make_view(WebKit2, url):
     return view
 
 
+def screens(Gdk):
+    """[(monitor, geometry, scale)] with your main screen first, then the rest left to right"""
+    display = Gdk.Display.get_default()
+    mons = [display.get_monitor(i) for i in range(display.get_n_monitors())]
+    prim = display.get_primary_monitor() or (mons[0] if mons else None)
+    mons.sort(key=lambda m: (m != prim, m.get_geometry().x, m.get_geometry().y))
+    return [(m, m.get_geometry(), m.get_scale_factor()) for m in mons]
+
+
+def url_for(cfg, n):
+    """screen 1 gets 'url'; every other screen gets 'url2' if you set one"""
+    return cfg.get('url2') or cfg['url'] if n > 0 else cfg['url']
+
+
 def run_live(cfg):
     Gtk, Gdk, GLib, WebKit2 = gtk()
     display = Gdk.Display.get_default()
@@ -166,8 +197,7 @@ def run_live(cfg):
         for w in windows:
             w.destroy()
         windows.clear()
-        for i in range(display.get_n_monitors()):
-            g = display.get_monitor(i).get_geometry()
+        for n, (_, g, _) in enumerate(screens(Gdk)):
             w = Gtk.Window(title='tilewall')
             w.set_type_hint(Gdk.WindowTypeHint.DESKTOP)
             w.set_decorated(False)
@@ -178,7 +208,7 @@ def run_live(cfg):
             w.stick()
             w.move(g.x, g.y)
             w.set_default_size(g.width, g.height)
-            w.add(make_view(WebKit2, cfg['url']))
+            w.add(make_view(WebKit2, url_for(cfg, n)))
             w.show_all()
             w.move(g.x, g.y)
             w.resize(g.width, g.height)
@@ -198,37 +228,66 @@ def run_live(cfg):
 
 def snapshot_loop(cfg, out=None, size=None):
     """image mode: render the page off-screen and set it as the wallpaper every minute.
+    Two different links + a desktop that can span: one wide picture with each screen's own wallpaper.
     With out=, render once to that file and quit."""
     Gtk, Gdk, GLib, WebKit2 = gtk()
-    if not size:
-        g = Gdk.Display.get_default().get_primary_monitor() or Gdk.Display.get_default().get_monitor(0)
-        geo, k = g.get_geometry(), g.get_scale_factor()
-        size = (geo.width * k, geo.height * k)
-    win = Gtk.OffscreenWindow()
-    win.set_default_size(*size)
-    view = make_view(WebKit2, with_param(cfg['url'], 'snap=1'))
-    view.set_size_request(*size)
-    win.add(view)
-    win.show_all()
+    parts = []                                   # (url, (w, h) in pixels, (x, y) offset in pixels)
+    scr = screens(Gdk)
+    if size or out:
+        parts.append((cfg['url'], size or (1920, 1080), (0, 0)))
+    elif cfg.get('url2') and len(scr) > 1 and can_span():
+        x0, y0 = min(g.x for _, g, _ in scr), min(g.y for _, g, _ in scr)
+        for n, (_, g, k) in enumerate(scr):
+            parts.append((url_for(cfg, n), (g.width * k, g.height * k), ((g.x - x0) * k, (g.y - y0) * k)))
+    else:
+        _, g, k = scr[0]
+        parts.append((cfg['url'], (g.width * k, g.height * k), (0, 0)))
+    views = []
+    for url, (w, h), _ in parts:
+        win = Gtk.OffscreenWindow()
+        win.set_default_size(w, h)
+        view = make_view(WebKit2, with_param(url, 'snap=1'))
+        view.set_size_request(w, h)
+        win.add(view)
+        win.show_all()
+        views.append(view)
     STATE.mkdir(parents=True, exist_ok=True)
     flip = [0]
 
+    def save(surfs):
+        if out:
+            surfs[0].write_to_png(out)
+            Gtk.main_quit()
+            return
+        flip[0] ^= 1                          # alternate names so the desktop notices the change
+        path = STATE / f'wallpaper-{flip[0]}.png'
+        if len(surfs) == 1:
+            surfs[0].write_to_png(str(path))
+            set_wallpaper(path)
+            return
+        import cairo
+        W = max(o[0] + sz[0] for _, sz, o in parts); H = max(o[1] + sz[1] for _, sz, o in parts)
+        img = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H)
+        cr = cairo.Context(img)
+        cr.set_source_rgb(0.04, 0.06, 0.05); cr.paint()
+        for surf, (_, _, (x, y)) in zip(surfs, parts):
+            cr.set_source_surface(surf, x, y); cr.paint()
+        img.write_to_png(str(path))
+        set_wallpaper(path, span=True)
+
     def shoot():
-        def done(v, res):
+        got = [None] * len(views)
+
+        def done(v, res, i):
             try:
-                surf = v.get_snapshot_finish(res)
+                got[i] = v.get_snapshot_finish(res)
             except Exception as e:
                 print('snapshot failed:', e, file=sys.stderr)
-                return
-            if out:
-                surf.write_to_png(out)
-                Gtk.main_quit()
-                return
-            flip[0] ^= 1                      # alternate names so the desktop notices the change
-            path = STATE / f'wallpaper-{flip[0]}.png'
-            surf.write_to_png(str(path))
-            set_wallpaper(path)
-        view.get_snapshot(WebKit2.SnapshotRegion.VISIBLE, WebKit2.SnapshotOptions.NONE, None, done)
+                got[i] = False
+            if all(x is not None for x in got) and all(got):
+                save(got)
+        for i, v in enumerate(views):
+            v.get_snapshot(WebKit2.SnapshotRegion.VISIBLE, WebKit2.SnapshotOptions.NONE, None, done, i)
 
     def tick():
         shoot()
@@ -306,7 +365,19 @@ def main():
     a = sys.argv[1:]
     cfg = load()
     c = a[0] if a else 'start'
-    if c == 'link' and len(a) > 1:
+    if c == 'link' and len(a) > 2 and a[1] == '2':
+        if a[2] in ('off', 'none', '-'):
+            cfg.pop('url2', None)
+        elif a[2].startswith(('https://', 'http://')):
+            cfg['url2'] = a[2]
+        else:
+            sys.exit('that does not look like a link (it should start with https://)')
+        save(cfg)
+        print('second screen: ' + ('same as screen 1.' if 'url2' not in cfg else 'link saved.'))
+        if running_pid():
+            cmd_stop(restore=False)
+            cmd_start(cfg)
+    elif c == 'link' and len(a) > 1:
         if not a[1].startswith(('https://', 'http://')):
             sys.exit('that does not look like a link (it should start with https://)')
         cfg['url'] = a[1]
@@ -335,7 +406,17 @@ def main():
         cmd_start(cfg)
     elif c == 'status':
         pid = running_pid()
-        print(f"{'running' if pid else 'stopped'} · mode {cfg['mode']} ({real_mode(cfg)}) · link {cfg['url'][:60]}{'…' if len(cfg['url']) > 60 else ''}")
+        short = lambda u: u[:60] + ('…' if len(u) > 60 else '')
+        print(f"{'running' if pid else 'stopped'} · mode {cfg['mode']} ({real_mode(cfg)}) · link {short(cfg['url'])}")
+        if cfg.get('url2'):
+            print(f"second screen · link {short(cfg['url2'])}")
+    elif c == 'screens':
+        Gtk, Gdk, GLib, WebKit2 = gtk()
+        for n, (m, g, k) in enumerate(screens(Gdk)):
+            name = (m.get_model() or 'screen').strip()
+            print(f"screen {n + 1}: {name} {g.width * k}x{g.height * k}{' (main)' if n == 0 else ''} · {'link 2' if n and cfg.get('url2') else 'link 1'}")
+        if cfg.get('url2') and real_mode(cfg) == 'image' and not can_span():
+            print('note: on this desktop image mode shows link 1 on every screen.')
     elif c == 'autostart':
         write_autostart()
     elif c == 'snapshot' and len(a) > 1:

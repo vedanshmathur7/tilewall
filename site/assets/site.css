@@ -97,3 +97,25 @@ textarea{resize:vertical}
 .notes{color:var(--mut);font-size:13px;padding-left:18px;margin:12px 0 0}.notes li{margin:5px 0}
 .cmd{margin:8px 0 0}.cmd input{font-size:12px;color:var(--g2)}
 @media (max-width:1000px){.setup-grid{grid-template-columns:1fr;padding:12px 18px 60px}.side{position:static}}
+/* themes + screens */
+.seg{display:inline-flex;border:1px solid #2c3a2d;border-radius:2px;overflow:hidden}
+.seg button{font:500 13px var(--mono);background:var(--tile);color:var(--mut);border:0;padding:9px 16px;cursor:pointer}
+.seg button.on{background:var(--g);color:var(--bg)}
+.scrtabs{display:flex;gap:6px;margin:16px 0 0}.scrtabs[hidden]{display:none}
+.scrtabs button{font:500 13px var(--mono);background:transparent;color:var(--mut);border:1px solid #2c3a2d;border-bottom:0;padding:8px 14px;cursor:pointer;border-radius:2px 2px 0 0}
+.scrtabs button.on{color:var(--tx);border-color:var(--g);background:rgba(118,185,0,.08)}
+.scr{border-top:1px solid #2c3a2d;padding-top:6px}.scr[hidden]{display:none}
+.themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.theme{all:unset;cursor:pointer;display:block;border:1px solid #243024;border-radius:3px;overflow:hidden;background:#0d130d;transition:border-color .15s,transform .15s}
+.theme:hover{border-color:#3b5230;transform:translateY(-2px)}
+.theme.on{border-color:var(--g);box-shadow:0 0 0 1px var(--g),0 0 24px rgba(118,185,0,.18)}
+.theme img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#070907}
+.theme b{display:block;font:500 13px var(--mono);color:var(--tx);padding:8px 10px 0}
+.theme small{display:block;font:400 11px var(--mono);color:var(--mut);padding:2px 10px 9px}
+.pvs{display:grid;gap:10px}.pvs.two{grid-template-columns:1fr 1fr}
+.pvlab{font:400 11px var(--mono);color:var(--mut);margin:0 0 6px}
+.pvbar{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.pvbar select{width:auto;padding:6px 8px;font-size:12px}
+.pvbar button{font:500 12px var(--mono);background:var(--tile);color:var(--tx);border:1px solid #2c3a2d;padding:6px 12px;cursor:pointer;border-radius:2px}
+.pvbar button:hover{border-color:var(--g)}
+.two-only[hidden]{display:none}

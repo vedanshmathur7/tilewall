@@ -6,3 +6,4 @@ promo/out/frames.txt
 promo/out/
 promo/shots/*
 !promo/shots/hero-1920.png
+__pycache__/

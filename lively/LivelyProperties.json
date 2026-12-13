@@ -3,6 +3,17 @@
     "type": "label",
     "value": "LOOK"
   },
+  "theme": {
+    "type": "dropdown",
+    "value": 0,
+    "text": "Theme",
+    "items": [
+      "GEMM (matrix multiply)",
+      "ATTENTION (your day as tokens)",
+      "DIE (your desk as a chip)",
+      "DESCENT (loss landscape)"
+    ]
+  },
   "accent": {
     "type": "color",
     "value": "#76B900",
@@ -19,11 +30,11 @@
   "view": {
     "type": "dropdown",
     "value": 0,
-    "text": "Show",
+    "text": "Layout",
     "items": [
       "Everything",
-      "Clock only (big)",
-      "Matrix + agenda only"
+      "Clock part only (big)",
+      "The other part only"
     ]
   },
   "fit": {
@@ -48,7 +59,7 @@
   "matrixLive": {
     "type": "checkbox",
     "value": true,
-    "text": "Matrix keeps computing"
+    "text": "GEMM: matrix keeps computing"
   },
   "nightDim": {
     "type": "checkbox",
@@ -91,6 +102,16 @@
   "lblAgenda": {
     "type": "label",
     "value": "AGENDA + TASKS"
+  },
+  "showAgenda": {
+    "type": "checkbox",
+    "value": true,
+    "text": "Show agenda"
+  },
+  "showTasks": {
+    "type": "checkbox",
+    "value": true,
+    "text": "Show tasks"
   },
   "ics": {
     "type": "textbox",

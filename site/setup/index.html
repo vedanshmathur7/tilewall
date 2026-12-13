@@ -16,10 +16,19 @@
 <main class="setup-grid">
   <form id="f" autocomplete="off" onsubmit="return false">
     <h1>Make yours</h1>
-    <p class="lead">Everything you pick here goes into one link. Paste that link into the wallpaper app on your computer. No account, nothing saved on a server.</p>
+    <p class="lead">Everything you pick here goes into a link. Paste that link into the wallpaper app on your computer. No account, nothing saved on a server.</p>
 
     <section>
-      <h2><i>01</i> Look</h2>
+      <h2><i>01</i> Screens &amp; theme</h2>
+      <div class="seg" id="nscr"><button type="button" data-n="1" class="on">1 screen</button><button type="button" data-n="2">2 screens (laptop + monitor)</button></div>
+      <input type="hidden" id="screens" value="1">
+      <div class="scrtabs" id="scrtabs" hidden><button type="button" data-s="1" class="on">Screen 1 · main</button><button type="button" data-s="2">Screen 2</button></div>
+      <div class="scr" id="scr1"></div>
+      <div class="scr" id="scr2" hidden></div>
+    </section>
+
+    <section>
+      <h2><i>02</i> Look</h2>
       <label>Accent colour</label>
       <div class="swatches" id="sw"></div>
       <div class="row">
@@ -27,32 +36,28 @@
         <div><label for="bri">Brightness <output id="briv">100%</output></label><input type="range" id="bri" min="30" max="100" step="5" value="100"></div>
       </div>
       <div class="row">
-        <div><label for="view">Show</label><select id="view"><option value="">Everything</option><option value="clock">Clock only (big)</option><option value="matrix">Matrix + agenda only</option></select></div>
+        <div><label for="motion">Animation</label><select id="motion"><option value="">Full</option><option value="calm">Calm (less CPU)</option><option value="still">Still (only the time moves)</option></select></div>
         <div><label for="fit">On odd screen shapes</label><select id="fit"><option value="">Fit (show all)</option><option value="fill">Fill (crop edges)</option></select></div>
       </div>
-      <div class="row">
-        <div><label for="motion">Animation</label><select id="motion"><option value="">Full</option><option value="calm">Calm (less CPU)</option><option value="still">Still (only the time moves)</option></select></div>
-        <div class="checks">
-          <label class="ck"><input type="checkbox" id="live" checked> matrix keeps computing</label>
-          <label class="ck"><input type="checkbox" id="dim" checked> dim 1–6 am</label>
-        </div>
+      <div class="checks inline">
+        <label class="ck"><input type="checkbox" id="dim" checked> dim 1–6 am</label>
+        <label class="ck"><input type="checkbox" id="live" checked> GEMM: matrix keeps computing</label>
       </div>
     </section>
 
     <section>
-      <h2><i>02</i> Clock &amp; weather</h2>
+      <h2><i>03</i> Clock &amp; weather</h2>
       <div class="row">
         <div><label for="city">City</label><input id="city" placeholder="auto (from your internet)"></div>
         <div><label for="units">Temperature</label><select id="units"><option value="">°C</option><option value="f">°F</option></select></div>
       </div>
       <div class="checks inline">
         <label class="ck"><input type="checkbox" id="c24"> 24-hour clock</label>
-        <label class="ck"><input type="checkbox" id="wx" checked> show weather</label>
       </div>
     </section>
 
     <section>
-      <h2><i>03</i> Agenda <span class="opt">optional</span></h2>
+      <h2><i>04</i> Agenda <span class="opt">optional</span></h2>
       <p class="hint">Paste your calendar's <b>iCal link</b>. Works with Google, Outlook, iCloud, Proton, Zoho, Fastmail, Yahoo. Up to 3.</p>
       <div id="icsList"></div>
       <details>
@@ -67,7 +72,7 @@
     </section>
 
     <section>
-      <h2><i>04</i> Tasks <span class="opt">optional</span></h2>
+      <h2><i>05</i> Tasks <span class="opt">optional</span></h2>
       <div class="row">
         <div class="grow"><label for="td">Todoist API token</label>
           <div class="test"><input id="td" placeholder="40-character token" spellcheck="false"><button type="button" id="tdTest">test</button></div>
@@ -82,22 +87,38 @@
     </section>
 
     <section>
-      <h2><i>05</i> Your line</h2>
+      <h2><i>06</i> Your line</h2>
       <label for="tag">Big line</label><input id="tag" value="make it fast. profile it. ship it.">
-      <label for="sub">Small green line</label><input id="sub" value="registers → shared → L2 → HBM">
+      <label for="sub">Small line <span class="opt">empty = the theme's own</span></label><input id="sub" value="">
     </section>
   </form>
 
   <aside class="side">
     <div class="preview">
-      <div class="screen"><iframe id="pv" title="preview" src="/wall/#demo=1"></iframe></div>
-      <label class="ck small"><input type="checkbox" id="sample" checked> preview with sample agenda &amp; tasks</label>
+      <div class="pvs" id="pvs">
+        <div><p class="pvlab two-only" hidden>screen 1 · main</p><div class="screen"><iframe id="pv1" title="preview, screen 1" src="/wall/#demo=1"></iframe></div></div>
+        <div class="two-only" hidden><p class="pvlab">screen 2</p><div class="screen"><iframe id="pv2" title="preview, screen 2" src="about:blank"></iframe></div></div>
+      </div>
+      <div class="pvbar">
+        <label class="ck small"><input type="checkbox" id="sample" checked> preview with sample agenda &amp; tasks</label>
+      </div>
     </div>
 
     <div class="link">
-      <label>Your link</label>
-      <div class="test"><input id="out" readonly><button type="button" id="copy">copy</button></div>
+      <label>Your link <span class="two-only" hidden>· screen 1</span></label>
+      <div class="test"><input id="out1" readonly><button type="button" data-copy="out1">copy</button></div>
+      <div class="two-only" hidden>
+        <label>Your link · screen 2</label>
+        <div class="test"><input id="out2" readonly><button type="button" data-copy="out2">copy</button></div>
+      </div>
       <small id="secret" class="warn" hidden>Contains your calendar / Todoist secret. Keep it to yourself.</small>
+      <div class="pvbar">
+        <span class="pvlab" style="margin:0">still image:</span>
+        <select id="imgScr"><option value="1">screen 1</option><option value="2" class="two-only" hidden>screen 2</option></select>
+        <select id="imgSize"></select>
+        <button type="button" id="imgBtn">download PNG</button>
+        <small id="imgOut" class="out" style="width:auto"></small>
+      </div>
     </div>
 
     <div class="tabs" role="tablist">
@@ -106,8 +127,11 @@
     <div class="steps" data-os="win">
       <ol>
         <li>Install <b>Lively Wallpaper</b>: free, from the <a href="https://apps.microsoft.com/detail/9ntm2qc6qws7" target="_blank" rel="noopener">Microsoft Store</a>.</li>
-        <li>Copy your link above. In Lively click <b>+</b> (Add Wallpaper), paste the link into the URL box, press Enter.</li>
-        <li>Click the new wallpaper in Lively's library. Done.</li>
+        <li>Copy your link above. In Lively click <b>+</b> (Add Wallpaper), paste the link into the <b>Enter URL</b> box, press Enter.</li>
+        <li class="one-only">Click the new wallpaper in Lively's library. Done.</li>
+        <li class="two-only" hidden>Do the same with your <b>screen 2</b> link, so both are in the library.</li>
+        <li class="two-only" hidden>In Lively's settings, find the wallpaper placement option (<i>Screen · Span · Duplicate</i>) and pick <b>Screen</b>: every screen gets its own wallpaper.</li>
+        <li class="two-only" hidden>Use <b>Choose Display</b> to pick your main screen, click wallpaper 1. Pick the other screen, click wallpaper 2.</li>
         <li><i>Optional:</i> Lively → Settings → General → <b>Start with Windows</b>.</li>
       </ol>
       <p class="hint">Want to change settings later? Come back here, make a new link, replace it in Lively. Prefer an offline copy with a Customise panel? <a href="/downloads/tilewall-lively.zip">Download the Lively package</a> and drag the zip into Lively.</p>
@@ -115,20 +139,24 @@
     <div class="steps" data-os="mac" hidden>
       <ol>
         <li>Install <b>Plash</b>: free, from the <a href="https://apps.apple.com/app/id1494023538" target="_blank" rel="noopener">Mac App Store</a> (needs a recent macOS).</li>
-        <li>Copy your link above. Click Plash's menu-bar icon → <b>Add Website</b> → paste the link → Add.</li>
+        <li>Copy your link above. Click Plash's menu-bar icon → <b>Add Website…</b> → paste the link → Add.</li>
+        <li class="two-only" hidden>Plash shows one website on one screen. In its settings, set <b>Show on</b> to the screen you look at most, and give it the link for that screen.</li>
+        <li class="two-only" hidden>For the other screen: pick it under <i>still image</i> above → <b>download PNG</b> → System Settings → Wallpaper → choose that display → add the picture. (Still means the time on it won't move, so pick a layout without the clock for that screen.)</li>
         <li><i>Optional:</i> to click the stopwatch, turn on <b>Browsing Mode</b> in Plash's menu. Turn on <i>Launch at login</i> in its settings.</li>
       </ol>
-      <p class="hint">Older macOS that Plash doesn't support? Open your link in Safari, full screen it on a second monitor, or use the still image: right-click → Save, then set it as wallpaper.</p>
+      <p class="hint two-only" hidden>Live on both screens: a community script, <a href="https://github.com/astout/plash-cloner" target="_blank" rel="noopener">plash-cloner</a>, makes a second copy of Plash for the second screen. It's not made by us or by Plash; you keep the copy up to date yourself.</p>
+      <p class="hint">Older macOS that Plash doesn't support? Use <i>download PNG</i> above and set it as your wallpaper.</p>
     </div>
     <div class="steps" data-os="linux" hidden>
       <ol>
         <li>Open a terminal and paste:</li>
       </ol>
-      <div class="test cmd"><input id="cmd" readonly><button type="button" id="copyCmd">copy</button></div>
+      <div class="test cmd"><input id="cmd" readonly><button type="button" data-copy="cmd">copy</button></div>
       <ul class="notes">
         <li><b>X11</b> (Mint, XFCE, MATE, Ubuntu on Xorg): fully animated.</li>
         <li><b>Wayland</b> (new Ubuntu/Fedora GNOME, KDE): sets a fresh image of it as your wallpaper every minute. Desktop icons stay.</li>
-        <li>Later: <code>tilewall link 'NEW-LINK'</code> · <code>tilewall mode live|image</code> · <code>tilewall stop</code> · <code>tilewall uninstall</code></li>
+        <li class="two-only" hidden><b>2 screens</b>: link 1 goes on your main screen, link 2 on the other. Check with <code>tilewall screens</code>. In image mode, GNOME, Cinnamon and MATE get both; on KDE and XFCE both screens show link 1 for now.</li>
+        <li>Later: <code>tilewall link 'NEW-LINK'</code> · <code>tilewall link 2 'LINK'</code> · <code>tilewall mode live|image</code> · <code>tilewall stop</code> · <code>tilewall uninstall</code></li>
       </ul>
       <p class="hint">Needs Python 3 + WebKitGTK (the script offers to install it). Read it first: <a href="/install.sh" target="_blank">install.sh</a>.</p>
     </div>
@@ -139,15 +167,45 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const SWATCHES = ['#76b900', '#00b4ff', '#ffb000', '#ff4fd8', '#ff5a4f', '#9b7bff', '#e6eae4'];
-const DEF = { tag: 'make it fast. profile it. ship it.', sub: 'registers → shared → L2 → HBM' };
+const DEF_TAG = 'make it fast. profile it. ship it.';
 const origin = location.origin;
+const THEMES = {
+  gemm: { name: 'GEMM', what: 'a matrix multiply that keeps computing + a tile clock', views: ['Everything', 'Clock + weather (big)', 'Matrix + agenda'] },
+  attn: { name: 'ATTENTION', what: 'your day as tokens: heads, an attention map, arcs to what\'s next', views: ['Everything', 'Time + agenda + tasks', 'Attention map'] },
+  die: { name: 'DIE', what: 'your desk as a chip: the clock edge runs an H-tree every second', views: ['Everything', 'Clock block (big)', 'Agenda, weather, tasks, day'] },
+  descent: { name: 'DESCENT', what: 'your day as a training run: a ball rolling over a loss landscape', views: ['Everything'] },
+};
 
-// colour swatches
+// ---- per-screen controls: theme cards, layout, widgets
+function screenUI(n) {
+  const el = $('scr' + n);
+  el.innerHTML = `
+    <label>Theme</label>
+    <div class="themes">${Object.entries(THEMES).map(([k, t]) =>
+      `<button type="button" class="theme" data-t="${k}"><img src="/assets/theme-${k}.png" alt="" loading="lazy"><b>${t.name}</b><small>${t.what}</small></button>`).join('')}</div>
+    <input type="hidden" id="th${n}" value="${n === 1 ? 'gemm' : 'die'}">
+    <div class="row">
+      <div><label for="view${n}">Layout</label><select id="view${n}"></select></div>
+      <div class="checks">
+        <label class="ck"><input type="checkbox" id="wx${n}" checked> weather</label>
+        <label class="ck"><input type="checkbox" id="ag${n}" ${n === 1 ? 'checked' : ''}> agenda</label>
+        <label class="ck"><input type="checkbox" id="tk${n}" ${n === 1 ? 'checked' : ''}> tasks</label>
+      </div>
+    </div>`;
+  el.querySelectorAll('.theme').forEach(b => b.onclick = () => { $('th' + n).value = b.dataset.t; fillViews(n); update(); });
+}
+function fillViews(n) {
+  const t = THEMES[$('th' + n).value] || THEMES.gemm, sel = $('view' + n), cur = sel.value;
+  sel.innerHTML = t.views.map((v, i) => `<option value="${['', 'clock', 'matrix'][i]}">${v}</option>`).join('');
+  if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+  $('scr' + n).querySelectorAll('.theme').forEach(b => b.classList.toggle('on', b.dataset.t === $('th' + n).value));
+}
+screenUI(1); screenUI(2);
+
 for (const c of SWATCHES) {
   const b = document.createElement('button'); b.type = 'button'; b.style.background = c; b.title = c;
   b.onclick = () => { $('accent').value = c; update(); }; $('sw').append(b);
 }
-// calendar link inputs
 for (let i = 0; i < 3; i++) {
   const d = document.createElement('div'); d.className = 'test ics';
   d.innerHTML = `<input class="icsIn" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics" spellcheck="false"><button type="button">test</button><small class="out"></small>`;
@@ -155,52 +213,106 @@ for (let i = 0; i < 3; i++) {
   $('icsList').append(d);
 }
 
-function params(forPreview) {
+const two = () => $('screens').value === '2';
+function params(n, forPreview) {
   const p = new URLSearchParams();
+  const th = $('th' + n).value;
+  if (th !== 'gemm') p.set('theme', th);
+  if ($('view' + n).value) p.set('view', $('view' + n).value);
   const accent = $('accent').value.toLowerCase();
   if (accent !== '#76b900') p.set('accent', accent.slice(1));
   if (+$('bri').value < 100) p.set('bri', $('bri').value);
-  for (const id of ['view', 'fit', 'motion', 'units']) if ($(id).value) p.set(id, $(id).value);
-  if (!$('live').checked) p.set('live', '0');
+  for (const id of ['fit', 'motion', 'units']) if ($(id).value) p.set(id, $(id).value);
+  if (!$('live').checked && th === 'gemm') p.set('live', '0');
   if (!$('dim').checked) p.set('dim', '0');
   if ($('c24').checked) p.set('c24', '1');
-  if (!$('wx').checked) p.set('wx', '0');
+  if (!$('wx' + n).checked) p.set('wx', '0');
   if ($('city').value.trim()) p.set('city', $('city').value.trim());
-  const ics = [...document.querySelectorAll('.icsIn')].map(i => i.value.trim()).filter(Boolean);
-  const td = $('td').value.trim(), tasks = $('tasks').value.trim();
-  const sample = forPreview && $('sample').checked && !ics.length && !td && !tasks;
+  const ag = $('ag' + n).checked, tk = $('tk' + n).checked;
+  if (!ag) p.set('ag', '0');
+  if (!tk) p.set('tk', '0');
+  const ics = ag ? [...document.querySelectorAll('.icsIn')].map(i => i.value.trim()).filter(Boolean) : [];
+  const td = tk ? $('td').value.trim() : '', tasks = tk ? $('tasks').value.trim() : '';
+  const anyData = [...document.querySelectorAll('.icsIn')].some(i => i.value.trim()) || $('td').value.trim() || $('tasks').value.trim();
+  const sample = forPreview && $('sample').checked && !anyData;
   if (!sample) { ics.forEach(u => p.append('ics', u)); if (td) p.set('td', td); if (tasks) p.set('tasks', tasks); }
-  if ($('tag').value !== DEF.tag) p.set('tag', $('tag').value);
-  if ($('sub').value !== DEF.sub) p.set('sub', $('sub').value);
+  if ($('tag').value !== DEF_TAG) p.set('tag', $('tag').value);
+  if ($('sub').value.trim()) p.set('sub', $('sub').value);
   if (sample) p.set('demo', '1');
   return { p, secret: !!(ics.length || td) };
 }
-let last = '';
+const linkOf = n => { const { p } = params(n, false); return `${origin}/wall/${p.toString() ? '#' + p.toString() : ''}`; };
+const q = s => `'${s.replace(/'/g, "'\\''")}'`;
+const last = {};
 function update() {
   $('briv').textContent = $('bri').value + '%';
   document.querySelectorAll('#sw button').forEach(b => b.classList.toggle('on', b.title === $('accent').value.toLowerCase()));
-  const { p, secret } = params(false);
-  const link = `${origin}/wall/${p.toString() ? '#' + p.toString() : ''}`;
-  $('out').value = link;
-  $('cmd').value = `curl -fsSL ${origin}/install.sh | bash -s -- '${link.replace(/'/g, "'\\''")}'`;
-  $('secret').hidden = !secret;
-  const pv = '/wall/#' + params(true).p.toString();
-  if (pv !== last) { last = pv; $('pv').src = pv; }     // only the fragment changes: no reload, the page re-reads it
-  try { localStorage.setItem('tw.setup', JSON.stringify(save())); } catch (e) {}
+  const n2 = two();
+  document.querySelectorAll('.two-only').forEach(e => e.hidden = !n2);
+  document.querySelectorAll('.one-only').forEach(e => e.hidden = n2);
+  $('pvs').classList.toggle('two', n2);
+  $('scrtabs').hidden = !n2;
+  if (!n2) showScreen(1);
+  const l1 = linkOf(1), l2 = linkOf(2);
+  $('out1').value = l1; $('out2').value = l2;
+  $('cmd').value = `curl -fsSL ${origin}/install.sh | bash -s -- ${q(l1)}${n2 ? ' ' + q(l2) : ''}`;
+  $('secret').hidden = !(params(1).secret || (n2 && params(2).secret));
+  for (const n of n2 ? [1, 2] : [1]) {
+    const pv = '/wall/#' + params(n, true).p.toString();
+    if (pv === last[n]) continue;
+    last[n] = pv; $('pv' + n).src = pv;     // only the fragment changes: the page re-reads it (and reloads itself for a new theme)
+  }
+  if ($('imgScr').value === '2' && !n2) $('imgScr').value = '1';
+  try { localStorage.setItem('tw.setup2', JSON.stringify(save())); } catch (e) {}
 }
+function showScreen(s) {
+  document.querySelectorAll('#scrtabs button').forEach(b => b.classList.toggle('on', +b.dataset.s === s));
+  $('scr1').hidden = s !== 1; $('scr2').hidden = s !== 2;
+}
+$('nscr').querySelectorAll('button').forEach(b => b.onclick = () => {
+  $('nscr').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  $('screens').value = b.dataset.n; if (b.dataset.n === '2') showScreen(2); update();
+});
+$('scrtabs').querySelectorAll('button').forEach(b => b.onclick = () => showScreen(+b.dataset.s));
+
 function save() {
   const o = {};
   document.querySelectorAll('#f input, #f select, #f textarea, #sample').forEach((el, i) => { o[el.id || 'i' + i] = el.type === 'checkbox' ? el.checked : el.value; });
   return o;
 }
 function restore() {
-  let o; try { o = JSON.parse(localStorage.getItem('tw.setup')); } catch (e) {}
+  let o; try { o = JSON.parse(localStorage.getItem('tw.setup2')); } catch (e) {}
   if (!o) return;
+  for (const n of [1, 2]) if (o['th' + n] in THEMES) { $('th' + n).value = o['th' + n]; fillViews(n); }
   document.querySelectorAll('#f input, #f select, #f textarea, #sample').forEach((el, i) => {
     const v = o[el.id || 'i' + i]; if (v === undefined) return;
     if (el.type === 'checkbox') el.checked = v; else el.value = v;
   });
+  $('nscr').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.n === $('screens').value));
 }
+
+// ---- still image: render the screen's link off-screen at the chosen size, save the canvas
+const dpr = window.devicePixelRatio || 1, myW = Math.round(screen.width * dpr), myH = Math.round(screen.height * dpr);
+$('imgSize').innerHTML = [[myW, myH, 'this screen'], [1920, 1080], [2560, 1440], [3840, 2160], [1366, 768], [2880, 1800]]
+  .map(([w, h, l]) => `<option value="${w}x${h}">${w}×${h}${l ? ' · ' + l : ''}</option>`).join('');
+$('imgBtn').onclick = () => {
+  const n = +$('imgScr').value, [w, h] = $('imgSize').value.split('x').map(Number), out = $('imgOut');
+  out.textContent = 'rendering…'; out.className = 'out';
+  const fr = document.createElement('iframe');
+  fr.style.cssText = `position:fixed;left:-99999px;top:0;width:${w / dpr}px;height:${h / dpr}px;border:0`;
+  fr.src = '/wall/#' + params(n, false).p.toString() + '&snap=1';
+  document.body.append(fr);
+  setTimeout(() => {
+    try {
+      const c = fr.contentDocument.getElementById('c');
+      const a = document.createElement('a');
+      a.download = `tilewall-screen${n}-${w}x${h}.png`; a.href = c.toDataURL('image/png'); a.click();
+      out.textContent = 'saved · it shows the moment you made it'; out.className = 'out ok';
+    } catch (e) { out.textContent = 'could not render: ' + e.message; out.className = 'out bad'; }
+    fr.remove();
+  }, 6000);
+};
+
 async function post(path, body) {
   const r = await fetch(path, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'text/plain' } });
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j;
@@ -220,13 +332,11 @@ $('tdTest').onclick = async () => {
   try { const j = await post('/api/todoist', { token: $('td').value.trim() }); out.textContent = `works · ${j.tasks.length} task${j.tasks.length === 1 ? '' : 's'} today/overdue`; out.className = 'out ok'; }
   catch (e) { out.textContent = String(e.message || e); out.className = 'out bad'; }
 };
-async function copy(id, btn) {
-  const el = $(id); el.select();
+document.querySelectorAll('[data-copy]').forEach(btn => btn.onclick = async () => {
+  const el = $(btn.dataset.copy); el.select();
   try { await navigator.clipboard.writeText(el.value); } catch (e) { document.execCommand('copy'); }
   btn.textContent = 'copied'; setTimeout(() => btn.textContent = 'copy', 1400);
-}
-$('copy').onclick = e => copy('out', e.target);
-$('copyCmd').onclick = e => copy('cmd', e.target);
+});
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.steps').forEach(s => s.hidden = s.dataset.os !== b.dataset.os);
@@ -234,6 +344,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
 const ua = navigator.userAgent;
 const guess = /Mac/.test(ua) ? 'mac' : /Linux|X11/.test(ua) && !/Android/.test(ua) ? 'linux' : 'win';
 document.querySelector(`.tabs button[data-os="${guess}"]`).click();
+fillViews(1); fillViews(2);
 restore();
 $('f').addEventListener('input', update);
 $('sample').addEventListener('change', update);
