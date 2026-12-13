@@ -119,3 +119,7 @@ textarea{resize:vertical}
 .pvbar button{font:500 12px var(--mono);background:var(--tile);color:var(--tx);border:1px solid #2c3a2d;padding:6px 12px;cursor:pointer;border-radius:2px}
 .pvbar button:hover{border-color:var(--g)}
 .two-only[hidden]{display:none}
+/* private mode */
+.tabs.small{margin-top:12px}.tabs.small button{padding:6px 12px;font-size:12px}
+.hint.ok{color:#cfe8a8;border-left:3px solid var(--g);padding-left:12px}
+#hRemove{font:500 12px var(--mono);background:transparent;color:var(--tx);border:1px solid #2c3a2d;padding:4px 10px;cursor:pointer}

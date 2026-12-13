@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8">
-<!-- 1080x1350 promo film. Loaded by record.py, which screencasts it. ?site=tilewall.vercel.app -->
+<!-- 1080x1350 promo film. Loaded by record.py, which screencasts it. ?site=tilewall-app.vercel.app -->
 <style>
 @font-face{font-family:JBM;font-weight:300;src:url(/wall/fonts/jbm-light.woff2)}
 @font-face{font-family:JBM;font-weight:400;src:url(/wall/fonts/jbm-regular.woff2)}
@@ -37,7 +37,7 @@ p{font-size:28px;color:#9aa098;margin:0;line-height:1.35}
 <div class="end" id="end"><div class="logo"></div><h1>tilewall</h1><p>free · open source · no account</p><div class="os">Windows · macOS · Linux</div><div class="url" id="url"></div></div>
 <script>
 const Q = new URLSearchParams(location.search);
-const site = Q.get('site') || 'tilewall.vercel.app';
+const site = Q.get('site') || 'tilewall-app.vercel.app';
 document.getElementById('url').textContent = site;
 const base = `/wall/?at=${Q.get('at') || '2026-12-14T10:07:49'}#demo=1&city=bengaluru`;
 const w = document.getElementById('w'), st = document.getElementById('stage');

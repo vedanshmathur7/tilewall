@@ -7,3 +7,5 @@ promo/out/
 promo/shots/*
 !promo/shots/hero-1920.png
 __pycache__/
+site/downloads/tilewall-helper-*
+promo/out/frames*/

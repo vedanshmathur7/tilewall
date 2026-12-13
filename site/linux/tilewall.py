@@ -30,7 +30,7 @@ PIDFILE = STATE / 'pid'
 APPDIR = HOME / '.local/share/tilewall'
 BIN = HOME / '.local/bin/tilewall'
 AUTOSTART = Path(os.environ.get('XDG_CONFIG_HOME', HOME / '.config')) / 'autostart' / 'tilewall.desktop'
-DEFAULT_URL = 'https://tilewall.vercel.app' + '/wall/'          # replaced by build.sh
+DEFAULT_URL = 'https://tilewall-app.vercel.app' + '/wall/'          # replaced by build.sh
 
 
 def load():

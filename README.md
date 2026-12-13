@@ -32,9 +32,23 @@ A live wallpaper for **Windows, macOS and Linux**. Four themes, each one a piece
 - `api/ics` and `api/todoist` are stateless: they fetch what the request names (calendar hosts are allow-listed; only `api.todoist.com` for tasks), trim it and return it. Nothing is stored or logged. Secrets travel in the POST body, not the URL.
 - A link that contains a calendar secret address or a Todoist token is itself a secret. Don't post it.
 
+### Private mode: the Tilewall helper
+
+Prefer that your calendar link and Todoist token never pass through any server but Google's / Todoist's? Install the **helper** (`helper/`, Go, standard library only, ~9 MB). It serves the same setup page and wallpaper from your own computer at `http://127.0.0.1:47811`, and fetches calendars and tasks from there; recurring events are expanded in the page itself (`wall/ical-local.js`, built from ical.js by `dev/build_ics.js`).
+
+| | Install | Remove |
+|---|---|---|
+| Windows | PowerShell: `irm https://<site>/helper.ps1 \| iex` (or run `tilewall-helper-windows.exe`) | *remove helper* on its setup page |
+| macOS / Linux | `curl -fsSL https://<site>/helper.sh \| bash` | `…/tilewall/tilewall-helper --uninstall` |
+
+No admin rights: it copies itself to your user config folder and starts at login (Windows Run key, a macOS LaunchAgent, an XDG autostart entry). It only answers requests addressed to `127.0.0.1:47811` / `localhost:47811`, fetches only allow-listed calendar hosts and `api.todoist.com`, and stores nothing. With the Lively package, tick *Private mode* in Customise instead of using a `127.0.0.1` link.
+
+Build: `helper/build.sh` (all platforms into `site/downloads/`; `./build.sh` runs it too).
+
 ## Layout
 
 ```
+helper/               private-mode helper (Go): serves site/wall + site/setup on 127.0.0.1:47811
 site/                 deploy this folder (Vercel: Root Directory = site)
   index.html          landing page
   setup/              link builder with live preview

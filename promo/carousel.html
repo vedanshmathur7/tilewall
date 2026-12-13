@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8">
-<!-- LinkedIn carousel: 7 slides of 1080x1350. make_carousel.py screenshots each .s and joins them into a PDF. -->
+<!-- LinkedIn carousel: 8 slides of 1080x1350. make_carousel.py screenshots each .s and joins them into a PDF. -->
 <style>
 @font-face{font-family:JBM;font-weight:300;src:url(/wall/fonts/jbm-light.woff2)}
 @font-face{font-family:JBM;font-weight:400;src:url(/wall/fonts/jbm-regular.woff2)}
@@ -29,78 +29,102 @@ li b{color:#e6eae4;font-weight:500;white-space:nowrap}
 .url{display:inline-block;margin-top:40px;font-size:40px;color:#9be000;border:2px solid #2c3a2d;padding:16px 30px}
 .tech{display:grid;grid-template-columns:1fr 1fr;gap:20px 40px;margin-top:40px}
 .tech div{font-size:25px;color:#a3a9a1;border-top:2px solid #2a3d14;padding-top:14px}.tech b{display:block;color:#e6eae4;font-weight:500;font-size:28px;margin-bottom:4px}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:auto}
+.grid4 img{border-color:#263226}
+.grid4 .l{font-size:20px;color:#76b900;margin:8px 0 0;letter-spacing:1px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:auto}
+.duo{position:relative;margin-top:auto;height:560px}
+.duo .m{position:absolute;right:0;top:-40px;width:760px}.duo .lp{position:absolute;left:0;bottom:0;width:430px}
+.duo .cap{font-size:20px;color:#8a908a;margin-top:10px}
+.amb{color:#ffb000}.mag{color:#ff4fd8}.cy{color:#00b4ff}
 </style></head><body>
 
 <section class="s"><div class="in">
-  <div class="k">SIDE PROJECT</div>
-  <h1>my desktop<br>runs a <em>matmul</em>.</h1>
-  <p>So I turned my wallpaper into a live one anyone can use: Windows, macOS, Linux.</p>
-  <div class="fig"><img src="/promo/shots/hero-1920.png"></div>
-</div><div class="swipe">swipe →</div><div class="n">1/7</div></section>
+  <div class="k">SIDE PROJECT · THE COMPUTE SERIES</div>
+  <h1>my desk,<br>rendered as <em>compute</em>.</h1>
+  <p>Four live wallpapers. Each one is a real piece of ML / GPU machinery, drawn from your own day: clock, weather, calendar, tasks.</p>
+  <div class="grid4">
+    <div><img src="/promo/shots/th-gemm-1920.png"><div class="l">01 GEMM</div></div>
+    <div><img src="/promo/shots/th-attn-1920.png"><div class="l">02 ATTENTION</div></div>
+    <div><img src="/promo/shots/th-die-1920.png"><div class="l">03 DIE</div></div>
+    <div><img src="/promo/shots/th-descent-1920.png"><div class="l">04 DESCENT</div></div>
+  </div>
+</div><div class="swipe">swipe →</div><div class="n">1/8</div></section>
 
 <section class="s"><div class="in">
-  <div class="k">LEFT HALF</div>
-  <h2>a tiled GEMM<br>you can watch</h2>
+  <div class="k">01 · GEMM</div>
+  <h2>a kernel<br>you can watch</h2>
   <ul>
-    <li>A row of <b>A</b> and a column of <b>B</b> stream into one tile of <b>C</b>, one k-tile at a time.</li>
-    <li>Exactly how a CUDA thread block loads shared-memory tiles. The label even says <b>blockIdx · k-tile 4/6</b>.</li>
-    <li>When C is full, it wipes diagonally and starts over.</li>
+    <li>A row of <b>A</b> and a column of <b>B</b> stream into one tile of <b>C</b>, one k-tile at a time, like a CUDA thread block.</li>
+    <li>The clock's 12 big tiles are the <b>next 12 hours</b> of temperature. Dots are rain.</li>
   </ul>
-  <div class="fig"><img src="/assets/feat-matrix.png"></div>
-</div><div class="n">2/7</div></section>
+  <div class="pair"><img src="/promo/shots/th-gemm-matrix.png"><img src="/promo/shots/th-gemm-clock.png"></div>
+</div><div class="n">2/8</div></section>
 
 <section class="s"><div class="in">
-  <div class="k">RIGHT HALF</div>
-  <h2>a clock that<br>forecasts</h2>
+  <div class="k">02 · ATTENTION</div>
+  <h2>your day,<br>as 24 tokens</h2>
   <ul>
-    <li>Hands are <b>written outward</b> from the hub each minute; the old one fades back.</li>
-    <li>The 12 big tiles = <b>next 12 hours</b> of temperature. Dots = rain chance.</li>
-    <li>AQI meter, sunrise/sunset track, and a <b>wave</b> round the dial every minute.</li>
+    <li>Every hour is a token. 4 heads score it: <b>temperature · rain · calendar · free time</b>.</li>
+    <li>A causal attention map, and <b>"now"</b> attends to what's next: arcs to your meetings, weighted by softmax.</li>
   </ul>
-  <div class="fig"><img src="/assets/feat-clock.png"></div>
-</div><div class="n">3/7</div></section>
+  <div class="fig"><img src="/promo/shots/th-attn-1920.png"></div>
+</div><div class="n">3/8</div></section>
 
 <section class="s"><div class="in">
-  <div class="k">CORNERS</div>
-  <h2>agenda + tasks,<br>no app to open</h2>
+  <div class="k">03 · DIE</div>
+  <h2>your desk,<br>as a chip</h2>
   <ul>
-    <li>Paste any <b>iCal link</b>: Google, Outlook, iCloud, Proton…</li>
-    <li><b>Todoist</b> token, or just type a list.</li>
-    <li>The meeting that's on <b>fills up</b> as it runs. One starting soon takes over the clock's subtitle.</li>
+    <li>Agenda lives in <b>L2$</b>, tasks in the <b>register file</b>, weather in a thermal sensor array.</li>
+    <li>Every second, the clock edge runs down an <b>H-tree</b> to 64 flip-flops.</li>
   </ul>
-  <div class="fig"><img src="/assets/feat-agenda.png"></div>
-</div><div class="n">4/7</div></section>
+  <div class="fig"><img src="/promo/shots/th-die-1920.png"></div>
+</div><div class="n">4/8</div></section>
+
+<section class="s"><div class="in">
+  <div class="k">04 · DESCENT</div>
+  <h2>your day is a<br>training run</h2>
+  <ul>
+    <li>The next 20 hours as a loss landscape. <b>You are the ball.</b> Meetings are hills, the far ridge is temperature.</li>
+    <li>Loss = the tasks you haven't done, plotted across the day.</li>
+  </ul>
+  <div class="fig"><img src="/promo/shots/th-descent-1920.png"></div>
+</div><div class="n">5/8</div></section>
+
+<section class="s"><div class="in">
+  <div class="k">TWO SCREENS</div>
+  <h2>laptop +<br>monitor?</h2>
+  <p>Each screen gets its own theme, layout and widgets. The setup page makes both links; Windows, macOS and Linux each get steps.</p>
+  <div class="duo">
+    <div class="m"><div class="cap" style="margin:0 0 10px;text-align:right">screen 2 · DIE, clock block only</div><img src="/promo/shots/th-die-clock-1920.png"></div>
+    <div class="lp"><img src="/promo/shots/th-attn-1920.png"><div class="cap">screen 1 · ATTENTION</div></div>
+  </div>
+</div><div class="n">6/8</div></section>
 
 <section class="s"><div class="in">
   <div class="k">MAKE IT YOURS</div>
-  <h2>any colour.<br>your own line.</h2>
-  <p>Accent, tagline, clock-only view, calm motion, 24h, units. Everything goes into one link, made on a setup page with a live preview.</p>
-  <div class="fig"><img src="/assets/feat-colors.png"></div>
-</div><div class="n">5/7</div></section>
-
-<section class="s"><div class="in">
-  <div class="k">INSTALL</div>
   <h2>two minutes,<br>three platforms</h2>
+  <p>Any accent colour, your own line, 12/24h, calm motion. Calendars from <b style="color:#e6eae4;font-weight:500">Google · Outlook · iCloud</b>, tasks from Todoist or a plain list.</p>
   <div class="os">
-    <div><h3>Windows</h3><div class="a">Lively Wallpaper · free</div><p>Click +, paste your link. Done.</p></div>
-    <div><h3>macOS</h3><div class="a">Plash · free</div><p>Add Website, paste your link. Done.</p></div>
-    <div><h3>Linux</h3><div class="a">one command</div><p>Live on X11. On Wayland it refreshes your wallpaper every minute.</p></div>
+    <div><h3>Windows</h3><div class="a">Lively Wallpaper · free</div><p>Paste your link. Pick a screen.</p></div>
+    <div><h3>macOS</h3><div class="a">Plash · free</div><p>Add Website, paste your link.</p></div>
+    <div><h3>Linux</h3><div class="a">one command</div><p>Live on X11, refreshed every minute on Wayland.</p></div>
   </div>
-</div><div class="n">6/7</div></section>
+</div><div class="n">7/8</div></section>
 
 <section class="s"><div class="in">
   <div class="logo"></div>
   <h2>how it's built</h2>
   <div class="tech">
-    <div><b>one canvas page</b>draws only when something moves</div>
+    <div><b>one canvas, 4 themes</b>a shared core; draws only when something moves</div>
     <div><b>settings in the #fragment</b>never reach a server, no account</div>
-    <div><b>stateless functions</b>iCal + Todoist: fetch, trim, forget</div>
-    <div><b>Open-Meteo</b>weather + AQI, no API key</div>
+    <div><b>nothing stored</b>calendar + tasks: fetch, trim, forget</div>
+    <div><b>Open-Meteo</b>weather + air quality, no API key</div>
   </div>
   <p style="margin-top:56px">Free and open source. Make yours:</p>
-  <div><span class="url" id="url">tilewall.vercel.app</span></div>
-  <p style="font-size:26px">Feedback welcome, especially from GPU folks: what else should the matrix show?</p>
-</div><div class="n">7/7</div></section>
+  <div><span class="url" id="url">tilewall-app.vercel.app</span></div>
+  <p style="font-size:26px">Which one would you run? And what should theme #5 be?</p>
+</div><div class="n">8/8</div></section>
 
 <script>const s = new URLSearchParams(location.search).get('site'); if (s) document.getElementById('url').textContent = s;</script>
 </body></html>

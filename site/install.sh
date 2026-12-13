@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tilewall for Linux.
-#   curl -fsSL https://tilewall.vercel.app/install.sh | bash -s -- 'YOUR-LINK' ['SECOND-SCREEN-LINK']
+#   curl -fsSL https://tilewall-app.vercel.app/install.sh | bash -s -- 'YOUR-LINK' ['SECOND-SCREEN-LINK']
 # What it does (all in your home folder, no root, except the optional WebKitGTK install):
 #   ~/.local/share/tilewall/tilewall.py   the app
 #   ~/.local/bin/tilewall                 the command
@@ -8,7 +8,7 @@
 #   ~/.config/autostart/tilewall.desktop  start at login
 # Remove everything with: tilewall uninstall
 set -euo pipefail
-SITE="${TILEWALL_SITE:-https://tilewall.vercel.app}"      # replaced by build.sh
+SITE="${TILEWALL_SITE:-https://tilewall-app.vercel.app}"      # replaced by build.sh
 LINK="${1:-$SITE/wall/}"
 LINK2="${2:-}"
 G=$'\e[38;2;118;185;0m'; D=$'\e[2m'; R=$'\e[0m'

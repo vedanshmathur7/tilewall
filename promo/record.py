@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 HERE = Path(__file__).resolve().parent
 OUT = HERE / 'out'
 FR = OUT / 'frames'
-SITE = sys.argv[1] if len(sys.argv) > 1 else 'tilewall.vercel.app'
+SITE = sys.argv[1] if len(sys.argv) > 1 else 'tilewall-app.vercel.app'
 FPS = 30
 
 for f in FR.glob('*.jpg'):

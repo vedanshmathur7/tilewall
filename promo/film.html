@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tilewall · film</title>
+<!--
+  The launch film. Everything is a pure function of time t (seconds), so render.py can step a virtual
+  clock and capture every frame exactly. Open /promo/film.html?w=1080&h=1350 (LinkedIn 4:5) or ?w=1920&h=1080.
+  ?t=12.5 freezes at one moment (for checking a frame); ?site=example.com sets the end-card address.
+-->
+<style>
+@font-face{font-family:JBM;font-weight:300;src:url(/wall/fonts/jbm-light.woff2) format('woff2')}
+@font-face{font-family:JBM;font-weight:400;src:url(/wall/fonts/jbm-regular.woff2) format('woff2')}
+@font-face{font-family:JBM;font-weight:500;src:url(/wall/fonts/jbm-medium.woff2) format('woff2')}
+html,body{margin:0;background:#050706;overflow:hidden}
+#stage{position:relative;overflow:hidden;background:#070a08;font-family:JBM,monospace;color:#e6eae4}
+.shot{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+.cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.cam iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;background:#0b0f0c}
+.dev{position:absolute;transform-origin:50% 50%}
+.dev .bezel{position:absolute;inset:0;border-radius:14px;background:#0d100e;box-shadow:0 0 0 1px #26302a,0 50px 120px rgba(0,0,0,.8),0 0 120px rgba(118,185,0,.12)}
+.dev .glass{position:absolute;overflow:hidden;background:#000}
+.dev .glass iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0}
+.cap{position:absolute;white-space:pre-wrap;will-change:transform,opacity;line-height:1.12}
+.title{font-weight:500;letter-spacing:-.02em}
+.sub{font-weight:400;color:#9aa09a}
+.idx{font-weight:400;color:#76b900;letter-spacing:.08em}
+canvas{position:absolute;left:0;top:0}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+'use strict';
+const Qs = new URLSearchParams(location.search);
+const W = +Qs.get('w') || 1080, H = +Qs.get('h') || 1350, PORT = H > W;
+const SITE = Qs.get('site') || 'tilewall-app.vercel.app';
+const DUR = 46;
+const G = '#76b900', G2 = '#9be000';
+const stage = document.getElementById('stage');
+stage.style.width = W + 'px'; stage.style.height = H + 'px';
+const WALL = '/wall/?fps=60#demo=1&wxfake=1&city=bengaluru&dim=0&';
+const U = PORT ? W / 1080 : H / 1080;            // type scale
+
+// ---------------- easing + helpers ----------------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const ease = u => u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;          // in-out cubic
+const out = u => 1 - (1 - u) ** 4;                                               // out quart
+const expo = u => u >= 1 ? 1 : 1 - 2 ** (-10 * u);
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+function el(tag, cls, parent, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; (parent || stage).append(e); return e; }
+
+// ---------------- shots: a live wallpaper under a camera ----------------
+const shots = {};
+function wallShot(key, params) {
+  const s = el('div', 'shot'), cam = el('div', 'cam', s), fr = el('iframe', '', cam);
+  fr.src = WALL + params;
+  shots[key] = { s, cam, fr };
+  return shots[key];
+}
+// keyframes: [t, cx, cy, rw, rh, tiltY] -> show the region rw x rh around (cx, cy), contain-fit in the stage
+function camAt(keys, t) {
+  let i = 0; while (i < keys.length - 2 && t >= keys[i + 1][0]) i++;
+  const a = keys[i], b = keys[i + 1] || a, u = b === a ? 0 : ease(clamp((t - a[0]) / (b[0] - a[0])));
+  return a.map((v, j) => j === 0 ? t : lerp(v, b[j], u));
+}
+function placeCam(shot, keys, t, drift = 1) {
+  let [, cx, cy, rw, rh, tilt = 0] = camAt(keys, t);
+  if (PORT && rw > 1180) { rh *= 1180 / rw; rw = 1180; }
+  const k = Math.min(W / rw, H / rh) * (1 + 0.012 * drift * Math.sin(t * 0.7));
+  const x = W / 2 - cx * k, y = H / 2 - cy * k;
+  shot.cam.style.transform = `perspective(${2400 / k}px) translate(${x}px,${y}px) scale(${k}) rotateY(${tilt}deg)`;
+}
+
+wallShot('gemm', 'theme=gemm');
+wallShot('attn', 'theme=attn');
+wallShot('die', 'theme=die');
+wallShot('descent', 'theme=descent');
+// colour grid
+const grid = el('div', 'shot');
+const ACC = [['gemm', '00b4ff'], ['attn', 'ffb000'], ['die', 'ff4fd8'], ['descent', 'e6eae4']];
+const gridCells = ACC.map(([th, a]) => {
+  const box = el('div', 'dev', grid), bez = el('div', 'bezel', box), gl = el('div', 'glass', box), fr = el('iframe', '', gl);
+  fr.src = WALL + `theme=${th}&accent=${a}`;
+  return { box, gl, fr };
+});
+// two screens: laptop + monitor
+const duo = el('div', 'shot');
+const mkDev = (params) => { const box = el('div', 'dev', duo), bez = el('div', 'bezel', box), gl = el('div', 'glass', box), fr = el('iframe', '', gl); fr.src = WALL + params; return { box, gl, fr }; };
+const laptop = mkDev('theme=attn'), monitor = mkDev('theme=die&view=clock&ag=0&tk=0');
+const lapBase = el('div', '', duo); lapBase.style.cssText = 'position:absolute;background:linear-gradient(#1a201c,#0c0f0d);border-radius:0 0 18px 18px;box-shadow:0 30px 60px rgba(0,0,0,.7)';
+const stand = el('div', '', duo); stand.style.cssText = 'position:absolute;background:linear-gradient(#1a201c,#0b0e0c)';
+function fitDev(d, x, y, w, h, pad, rot = 0) {
+  Object.assign(d.box.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', transform: `perspective(1600px) rotateY(${rot}deg)` });
+  Object.assign(d.gl.style, { left: pad + 'px', top: pad + 'px', width: (w - 2 * pad) + 'px', height: (h - 2 * pad) + 'px' });
+  const k = (w - 2 * pad) / 1920; d.fr.style.transform = `scale(${k})`; d.gl.style.height = 1080 * k + 'px';
+}
+
+// ---------------- overlays: captions, wipe, grain, HUD ----------------
+const fx = el('canvas'); fx.width = W; fx.height = H; const fc = fx.getContext('2d');
+const capLayer = el('div'); capLayer.style.cssText = 'position:absolute;inset:0';
+const shade = el('canvas'); shade.width = W; shade.height = H; const sc = shade.getContext('2d');
+capLayer.before(shade);
+function cap(cls, size) { const e = el('div', 'cap ' + cls, capLayer); e.style.fontSize = size * U + 'px'; return e; }
+const C = {
+  idx: cap('idx', 22), title: cap('title', PORT ? 74 : 92), sub: cap('sub', PORT ? 32 : 34), sub2: cap('sub', 30),
+  open1: cap('title', 84), open2: cap('title', 84),
+  end1: cap('title', 120), end2: cap('sub', 34), end3: cap('sub', 30), end4: cap('idx', 34), end5: cap('sub', 26),
+};
+// typewriter-ish reveal: characters appear left to right, a tile cursor leads
+function typeIn(e, text, t, t0, cps = 38, hold = 99, color) {
+  const n = Math.floor(clamp((t - t0) * cps, 0, text.length));
+  const on = t >= t0 && t < t0 + hold;
+  e.style.opacity = on ? Math.min(1, (t0 + hold - t) / 0.25) : 0;
+  const cur = n < text.length || Math.floor(t * 2.4) % 2 === 0 ? `<span style="display:inline-block;width:.5em;height:.72em;background:${G};margin-left:.08em;vertical-align:-.04em;box-shadow:0 0 18px ${G}"></span>` : '';
+  e.innerHTML = (color ? `<span style="color:${color}">` : '<span>') + esc(text.slice(0, n)) + '</span>' + (n < text.length || t < t0 + 0.9 ? cur : '')
+    + `<span style="opacity:0">${esc(text.slice(n))}</span>`;      // the rest, invisible: lines never jump while typing
+}
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// slide up + fade, word by word
+function rise(e, html, t, t0, t1) {
+  const u = out(seg(t, t0, t0 + 0.55)), v = t1 ? 1 - ease(seg(t, t1 - 0.3, t1)) : 1;
+  e.style.opacity = u * v; e.style.transform = `translateY(${(1 - u) * 28 * U}px)`; e.innerHTML = html;
+  e.style.filter = `blur(${(1 - u) * 6}px)`;
+}
+function pos(e, x, y, align = 'left') { e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.transform += align === 'center' ? '' : ''; e.style.textAlign = align; if (align === 'center') e.style.left = (x - e.offsetWidth / 2) + 'px'; }
+
+// tile wipe: an accent sweep then dark tiles cover; the next shot appears under the uncover
+function wipe(t, t0) {
+  const n = PORT ? 9 : 16, size = W / n, rows = Math.ceil(H / size) + 1;
+  const T = t - t0; if (T < 0 || T > 1.1) return;
+  for (let i = 0; i < n; i++) for (let j = 0; j < rows; j++) {
+    const d = (i / n + j / rows) * 0.32;
+    const cover = out(clamp((T - d) / 0.22)), uncover = out(clamp((T - 0.5 - d) / 0.22));
+    const k = cover * (1 - uncover);
+    if (k <= 0.001) continue;
+    const s = size * k, x = i * size + (size - s) / 2, y = j * size + (size - s) / 2;
+    const lead = T - d < 0.16 || (T - 0.5 - d > 0 && T - 0.5 - d < 0.12);
+    fc.fillStyle = lead ? G : '#090c0a'; fc.fillRect(x, y, s, s);
+  }
+}
+// static film grain, changes every frame
+const grain = document.createElement('canvas'); grain.width = 256; grain.height = 256;
+const gctx = grain.getContext('2d'), gimg = gctx.createImageData(256, 256);
+let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function grainify(t) {
+  seed = 1 + Math.floor(t * 60) * 7919;
+  for (let i = 0; i < gimg.data.length; i += 4) { const v = rnd() * 255; gimg.data[i] = gimg.data[i + 1] = gimg.data[i + 2] = v; gimg.data[i + 3] = 10; }
+  gctx.putImageData(gimg, 0, 0);
+  fc.save(); fc.globalCompositeOperation = 'overlay'; fc.fillStyle = fc.createPattern(grain, 'repeat'); fc.fillRect(0, 0, W, H); fc.restore();
+}
+
+// ---------------- the timeline ----------------
+const SC = [                                  // [start, end, name]
+  [0, 3.0, 'open'], [3.0, 5.0, 'teaser'], [5.0, 12.0, 'gemm'], [12.0, 19.0, 'attn'],
+  [19.0, 26.5, 'die'], [26.5, 33.0, 'descent'], [33.0, 37.5, 'duo'], [37.5, 41.0, 'grid'], [41.0, DUR, 'end'],
+];
+const WIPES = [12.0, 19.0, 26.5, 33.0, 37.5, 41.0].map(x => x - 0.55);   // the cover peaks at the cut
+const KEYS = {
+  gemm: [[5.0, 960, 540, 1920, 1080, -10], [6.6, 900, 560, 1600, 900, -4], [8.4, 640, 545, 820, 640, 0], [9.0, 640, 545, 820, 640, 0], [10.4, 1464, 490, 900, 860, 0], [12.0, 1464, 490, 760, 760, 0]],
+  attn: [[12.0, 960, 540, 1920, 1080, 10], [13.4, 460, 520, 900, 760, 2], [15.6, 470, 540, 760, 700, 0], [16.6, 1380, 650, 980, 820, 0], [19.0, 1380, 620, 900, 760, 0]],
+  die: [[19.0, 1150, 536, 260, 260, 0], [20.8, 960, 540, 1920, 1080, -6], [22.3, 960, 540, 1880, 1060, -2], [23.6, 360, 300, 900, 700, 0], [24.6, 380, 300, 860, 660, 0], [25.6, 1485, 500, 900, 860, 0], [26.5, 1485, 500, 820, 800, 0]],
+  descent: [[26.5, 960, 560, 1920, 1080, 8], [28.6, 760, 640, 1300, 900, 3], [30.2, 560, 700, 820, 660, 0], [31.2, 1600, 360, 820, 600, 0], [33.0, 1620, 360, 760, 560, 0]],
+};
+const TEASE = [['gemm', 640, 545, 760, 640], ['attn', 470, 520, 700, 640], ['die', 1485, 500, 760, 760], ['descent', 560, 700, 760, 640]];
+const NAMES = { gemm: 'GEMM', attn: 'ATTENTION', die: 'DIE', descent: 'DESCENT' };
+
+function hideAll() { for (const k in shots) shots[k].s.style.visibility = 'hidden'; grid.style.visibility = duo.style.visibility = 'hidden'; for (const k in C) C[k].style.opacity = 0; }
+
+function render(t) {
+  hideAll();
+  fc.clearRect(0, 0, W, H); sc.clearRect(0, 0, W, H);
+  const sceneAt = SC.find(s => t >= s[0] && t < s[1]) || SC[SC.length - 1], name = sceneAt[2];
+  const L = PORT ? 72 * U : 96 * U, TOPY = PORT ? 120 * U : H - 300 * U;           // caption block
+  // shade behind captions
+  const shadeOn = name !== 'open' && name !== 'end' && name !== 'teaser';
+  if (shadeOn) {
+    const g = PORT ? sc.createLinearGradient(0, 0, 0, 520 * U) : sc.createLinearGradient(0, H, 0, H - 420 * U);
+    g.addColorStop(0, 'rgba(5,7,6,.92)'); g.addColorStop(0.55, 'rgba(5,7,6,.6)'); g.addColorStop(1, 'rgba(5,7,6,0)');
+    sc.fillStyle = g; sc.fillRect(0, 0, W, H);
+  }
+  const MAXW = W - 2 * L;
+  for (const k of ['title', 'sub', 'sub2']) C[k].style.maxWidth = MAXW + 'px';
+  const chapter = (i, nm, title, sub, sub2, t0, tSub2) => {
+    C.title.style.fontSize = (PORT ? 74 : 92) * U + 'px';
+    C.sub.style.fontSize = C.sub2.style.fontSize = (PORT ? 32 : 34) * U + 'px';
+    rise(C.idx, `${pad2(i)} / 04 &nbsp;·&nbsp; ${nm}`, t, t0 + 0.1);
+    typeIn(C.title, title, t, t0 + 0.25, 30);
+    rise(C.sub, sub, t, t0 + 0.9, tSub2 ? tSub2 - 0.05 : 0);
+    if (tSub2) { rise(C.sub2, sub2, t, tSub2); C.sub2.style.color = '#c9cec8'; }
+    // stack: index, title, subtitle (landscape: anchored to the bottom)
+    const hT = C.title.offsetHeight, hS = Math.max(C.sub.offsetHeight, tSub2 ? C.sub2.offsetHeight : 0);
+    const y0 = PORT ? 96 * U : H - 120 * U - hT - hS - 50 * U;
+    pos(C.idx, L, y0); pos(C.title, L - 4 * U, y0 + 34 * U);
+    pos(C.sub, L, y0 + 34 * U + hT + 14 * U); if (tSub2) pos(C.sub2, L, y0 + 34 * U + hT + 14 * U);
+  };
+
+  if (name === 'open') {
+    // a field of tiles waking up, then the line
+    const n = PORT ? 18 : 30, size = W / n, rows = Math.ceil(H / size);
+    for (let i = 0; i < n; i++) for (let j = 0; j < rows; j++) {
+      const h = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453 % 1, d = Math.abs(h) * 1.6;
+      const a = clamp((t - d) / 0.4) * (0.05 + 0.08 * Math.abs(Math.sin(i + j + t * 1.3)));
+      const hot = Math.abs(h) > 0.965 && t > d + 0.2 ? 0.55 * (0.5 + 0.5 * Math.sin(t * 5 + i)) : 0;
+      fc.fillStyle = `rgba(118,185,0,${(a + hot).toFixed(3)})`; fc.fillRect(i * size + 2, j * size + 2, size - 4, size - 4);
+    }
+    const v = fc.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * 0.7);
+    v.addColorStop(0, 'rgba(7,10,8,0.2)'); v.addColorStop(1, 'rgba(7,10,8,0.95)'); fc.fillStyle = v; fc.fillRect(0, 0, W, H);
+    typeIn(C.open1, 'your desk,', t, 0.35, 22);
+    typeIn(C.open2, 'rendered as compute.', t, 1.05, 26, 99, G2);
+    const bw = Math.max(C.open1.offsetWidth, C.open2.offsetWidth);
+    pos(C.open1, (W - bw) / 2, H / 2 - 110 * U); pos(C.open2, (W - bw) / 2, H / 2);
+    const z = 1 + 0.05 * ease(seg(t, 0, 3.0)); C.open1.style.transform = C.open2.style.transform = `scale(${z})`;
+  }
+  if (name === 'teaser') {
+    const i = Math.min(3, Math.floor((t - 3.0) / 0.5)), tt = (t - 3.0) - i * 0.5, [k, cx, cy, rw, rh] = TEASE[i], sh = shots[k];
+    sh.s.style.visibility = 'visible';
+    const punch = 1.1 - 0.1 * out(clamp(tt / 0.3));
+    placeCam(sh, [[0, cx, cy, rw * punch, rh * punch, 0]], t, 0);
+    rise(C.end4, `0${i + 1} &nbsp;${NAMES[k]}`, t, 3.0 + i * 0.5 - 0.01);
+    C.end4.style.transform = ''; C.end4.style.filter = ''; C.end4.style.fontSize = 46 * U + 'px'; C.end4.style.color = '#e6eae4';
+    pos(C.end4, L, PORT ? H - 170 * U : H - 150 * U);
+    const bg = fc.createLinearGradient(0, H, 0, H - 360 * U); bg.addColorStop(0, 'rgba(5,7,6,.9)'); bg.addColorStop(1, 'rgba(5,7,6,0)');
+    sc.fillStyle = bg; sc.fillRect(0, 0, W, H);
+    // flash on each cut
+    const fl = Math.max(0, 1 - tt / 0.12); if (fl > 0) { fc.fillStyle = `rgba(155,224,0,${0.35 * fl})`; fc.fillRect(0, 0, W, H); }
+  }
+  if (name === 'gemm') {
+    shots.gemm.s.style.visibility = 'visible'; placeCam(shots.gemm, KEYS.gemm, t);
+    chapter(1, 'GEMM', 'a kernel you can watch.', 'C = A × B, one k-tile at a time, like a CUDA thread block.', 'the dial is your next 12 hours of weather.', 5.0, 9.6);
+  }
+  if (name === 'attn') {
+    shots.attn.s.style.visibility = 'visible'; placeCam(shots.attn, KEYS.attn, t);
+    chapter(2, 'ATTENTION', 'your day, as 24 tokens.', '4 heads: temperature · rain · calendar · free time.', '"now" attends to what\'s next. softmax-weighted.', 12.0, 15.9);
+  }
+  if (name === 'die') {
+    shots.die.s.style.visibility = 'visible'; placeCam(shots.die, KEYS.die, t);
+    chapter(3, 'DIE', 'your desk, as a chip.', 'agenda in L2$ · tasks in the register file.', 'every second, the clock edge runs an H-tree.', 19.3, 24.9);
+  }
+  if (name === 'descent') {
+    shots.descent.s.style.visibility = 'visible'; placeCam(shots.descent, KEYS.descent, t);
+    chapter(4, 'DESCENT', 'your day is a training run.', 'you are the ball. meetings are hills.', 'loss = the tasks you haven\'t done.', 26.5, 30.6);
+  }
+  if (name === 'duo') {
+    duo.style.visibility = 'visible';
+    const u = out(seg(t, 33.0, 34.2)), z = 1 + 0.04 * ease(seg(t, 33, 37.5));
+    const mw = (PORT ? 860 : 1060) * U * z, mh = mw * 9 / 16, lw = (PORT ? 560 : 640) * U * z, lh = lw * 9 / 16;
+    const cy = PORT ? H * 0.56 : H * 0.47;
+    const mx = PORT ? W - mw - 40 * U : W / 2 - 80 * U, my = cy - mh / 2 - (PORT ? 120 * U : 30 * U);
+    const lx = PORT ? 40 * U : W / 2 - lw - 140 * U, ly = PORT ? my + mh + 70 * U : cy - lh / 2 + 120 * U;
+    fitDev(monitor, mx + (1 - u) * 80, my, mw, mh, 10 * U, -6 * (1 - u) - 4);
+    fitDev(laptop, lx - (1 - u) * 80, ly, lw, lh, 8 * U, 8 * (1 - u) + 6);
+    monitor.box.style.opacity = laptop.box.style.opacity = u;
+    Object.assign(lapBase.style, { left: lx - 30 * U + 'px', top: ly + lh + 'px', width: lw + 60 * U + 'px', height: 16 * U + 'px', opacity: u });
+    Object.assign(stand.style, { left: mx + mw / 2 - 50 * U + 'px', top: my + mh + 'px', width: 100 * U + 'px', height: 60 * U + 'px', opacity: u, clipPath: 'polygon(30% 0,70% 0,100% 100%,0 100%)' });
+    rise(C.idx, 'TWO SCREENS', t, 33.1); pos(C.idx, L, PORT ? 110 * U : 90 * U);
+    typeIn(C.title, 'laptop + monitor?', t, 33.3, 30); pos(C.title, L - 4 * U, (PORT ? 146 : 126) * U);
+    C.sub.style.maxWidth = (W - 2 * L) + 'px'; C.sub.style.fontSize = 32 * U + 'px';
+    rise(C.sub, 'each screen gets its own theme, layout and widgets.', t, 34.0); pos(C.sub, L, (PORT ? 146 : 126) * U + C.title.offsetHeight + 8 * U);
+    rise(C.end5, 'screen 1 · ATTENTION', t, 34.4); pos(C.end5, lx, ly + lh + 36 * U);
+    C.sub2.style.fontSize = 26 * U + 'px'; C.sub2.style.color = '#9aa09a'; rise(C.sub2, 'screen 2 · DIE clock block', t, 34.6); pos(C.sub2, mx, my + mh + (PORT ? 14 : 70) * U);
+  }
+  if (name === 'grid') {
+    grid.style.visibility = 'visible';
+    const gap = 18 * U, cols = 2, rows = 2;
+    const top = PORT ? 360 * U : 250 * U;
+    const cw = Math.min((W - 2 * L - gap) / 2, (H - top - 80 * U - gap) / 2 * 16 / 9), ch = cw * 9 / 16, x0 = (W - (cols * cw + (cols - 1) * gap)) / 2;
+    gridCells.forEach((g, i) => {
+      const u = out(seg(t, 37.6 + i * 0.16, 38.3 + i * 0.16));
+      const x = x0 + (i % cols) * (cw + gap), y = top + Math.floor(i / cols) * (ch + gap);
+      fitDev(g, x, y + (1 - u) * 40 * U, cw, ch, 3 * U);
+      g.box.style.opacity = u;
+    });
+    rise(C.idx, 'YOURS', t, 37.6); pos(C.idx, L, PORT ? 110 * U : 70 * U);
+    typeIn(C.title, 'any colour. your calendar.', t, 37.75, 34); C.title.style.fontSize = (PORT ? 64 : 76) * U + 'px';
+    pos(C.title, L - 4 * U, (PORT ? 146 : 104) * U);
+    C.title.style.maxWidth = (W - 2 * L) + 'px';
+    rise(C.sub, 'google · outlook · icloud · todoist · or just a list', t, 38.6); pos(C.sub, L, (PORT ? 146 : 104) * U + C.title.offsetHeight + 8 * U);
+  }
+  if (name === 'end') {
+    const u = t - 41;
+    // the logo tile breathes; tiles converge on it
+    const cx = W / 2, cy = H / 2 - 150 * U, s = 64 * U * (1 + 0.06 * Math.sin(u * 4));
+    for (let i = 0; i < 28; i++) {
+      const a = i / 28 * Math.PI * 2 + 0.3, r = (380 - 300 * out(clamp(u / 1.2))) * U, k = clamp(1 - u / 1.4);
+      fc.fillStyle = `rgba(118,185,0,${(0.5 * k).toFixed(3)})`; fc.fillRect(cx + r * Math.cos(a) - 6 * U, cy + r * Math.sin(a) - 6 * U, 12 * U, 12 * U);
+    }
+    const sh = fc.createRadialGradient(cx, cy, 0, cx, cy, 140 * U); sh.addColorStop(0, 'rgba(118,185,0,.45)'); sh.addColorStop(1, 'rgba(118,185,0,0)');
+    fc.fillStyle = sh; fc.fillRect(cx - 160 * U, cy - 160 * U, 320 * U, 320 * U);
+    fc.fillStyle = G; const so = out(clamp(u / 0.6)); fc.fillRect(cx - s * so / 2, cy - s * so / 2, s * so, s * so);
+    typeIn(C.end1, 'tilewall', t, 41.35, 16);
+    pos(C.end1, cx - measureCap(C.end1, 'tilewall') / 2, cy + 70 * U);
+    rise(C.end2, 'four live wallpapers · free · open source', t, 42.1); posC(C.end2, cx, cy + 230 * U);
+    rise(C.end3, 'windows · macos · linux', t, 42.4); posC(C.end3, cx, cy + 280 * U);
+    rise(C.end4, SITE, t, 42.9); C.end4.style.fontSize = 40 * U + 'px'; C.end4.style.color = G2; posC(C.end4, cx, cy + 370 * U);
+    rise(C.end5, 'link in the comments ↓', t, 43.4); posC(C.end5, cx, cy + 430 * U);
+  }
+  for (const w of WIPES) wipe(t, w);
+  // HUD: a thin progress line, and the timecode feel
+  fc.fillStyle = 'rgba(118,185,0,.85)'; fc.fillRect(0, H - 4 * U, W * clamp(t / DUR), 4 * U);
+  // vignette + grain on top of everything
+  const vg = fc.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.45, W / 2, H / 2, Math.max(W, H) * 0.75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.45)'); fc.fillStyle = vg; fc.fillRect(0, 0, W, H);
+  grainify(t);
+  // fade in from black, out to black
+  const fb = Math.max(1 - t / 0.35, (t - (DUR - 0.5)) / 0.5); if (fb > 0) { fc.fillStyle = `rgba(0,0,0,${clamp(fb)})`; fc.fillRect(0, 0, W, H); }
+}
+const pad2 = n => String(n).padStart(2, '0');
+const mctx = document.createElement('canvas').getContext('2d');
+function measureCap(e, s) { mctx.font = `${getComputedStyle(e).fontWeight} ${getComputedStyle(e).fontSize} JBM`; return mctx.measureText(s).width; }
+function posC(e, cx, y) { e.style.left = (cx - e.offsetWidth / 2) + 'px'; e.style.top = y + 'px'; }
+stage.append(fx); stage.append(capLayer);
+shade.style.zIndex = 1; capLayer.style.zIndex = 2; fx.style.zIndex = 3;
+// captions sit above the wipe? no: the wipe covers everything, captions included
+capLayer.style.zIndex = 2;
+
+// ---------------- run ----------------
+const T0 = performance.now(), FIX = Qs.has('t') ? +Qs.get('t') : null;
+window.__filmT = () => FIX ?? (performance.now() - T0) / 1000;
+function loop() { render(window.__filmT()); requestAnimationFrame(loop); }
+document.fonts.load('400 20px JBM').then(() => { window.__ready = true; loop(); });
+</script>
+</body>
+</html>

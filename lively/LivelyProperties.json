@@ -113,6 +113,11 @@
     "value": true,
     "text": "Show tasks"
   },
+  "privateMode": {
+    "type": "checkbox",
+    "value": false,
+    "text": "Private mode: fetch calendar + tasks through the Tilewall helper on this PC (nothing goes via tilewall's server)"
+  },
   "ics": {
     "type": "textbox",
     "value": "",

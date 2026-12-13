@@ -11,13 +11,16 @@ const TAU = Math.PI * 2;
 const Q = new URLSearchParams(location.search);
 
 // ---------------- settings ----------------
-const SITE = 'https://tilewall.vercel.app';          // replaced by build.sh
-const API = /^https?:$/.test(location.protocol) ? location.origin : SITE;
+const SITE = 'https://tilewall-app.vercel.app';          // replaced by build.sh
+const HELPER = 'http://127.0.0.1:47811';                // the local helper (helper/): private mode
+// served by the helper or the site: same origin. From file:// (Lively zip): the site, or the helper if asked (#api=local)
+const API = /^https?:$/.test(location.protocol) ? location.origin
+  : new URLSearchParams(location.hash.slice(1)).get('api') === 'local' || localStorage.getItem('tw.api') === 'local' ? HELPER : SITE;
 const DEFAULTS = {
   accent: '#76b900', clock24: false, city: '', units: 0, motion: 0, matrixLive: true,
   showWeather: true, view: 0, fit: 0, nightDim: true, brightness: 100,
   tagline: 'make it fast. profile it. ship it.', subline: 'registers → shared → L2 → HBM',
-  ics: [], todoist: '', tasks: '', demo: false, snap: false, theme: '', showAgenda: true, showTasks: true,
+  ics: [], todoist: '', tasks: '', demo: false, snap: false, theme: '', showAgenda: true, showTasks: true, wxfake: false,
 };
 const S = { ...DEFAULTS };
 const DEFAULT_SUB = DEFAULTS.subline;
@@ -48,6 +51,7 @@ function readParams() {
   n.snap = b('snap', false);
   n.showAgenda = b('ag', true);      // per screen: a second monitor can leave these out
   n.showTasks = b('tk', true);
+  n.wxfake = b('wxfake', false);    // sample weather (screenshots, the promo video)
   n.theme = THEMES.includes(h.get('theme')) ? h.get('theme') : '';
   if (n.snap) { n.motion = 2; n.matrixLive = false; }
   return n;
@@ -196,8 +200,30 @@ async function fetchWeather() {
   needDraw = true; kick();
 }
 const themeWeather = () => { if (TH.weather && built) TH.weather(new Date(nowMs()), tsec(), false); };
+// a plausible warm day, in local time: for screenshots and the promo, so the weather matches the frozen clock
+function fakeWeather() {
+  const n = new Date(nowMs()), off = -n.getTimezoneOffset() * 60, iso = d => isoKey(new Date(+d + off * 1000));
+  const d0 = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1), time = [], temp = [], rain = [];
+  for (let i = 0; i < 96; i++) {
+    const t = new Date(+d0 + i * 36e5), h = t.getHours();
+    time.push(iso(t));
+    temp.push(Math.round((24 + 6 * Math.sin((h - 9) / 24 * TAU)) * 10) / 10);
+    rain.push(h === 16 || h === 17 ? 60 : h === 15 || h === 18 ? 30 : 5);
+  }
+  const at = (dd, h, m) => iso(new Date(n.getFullYear(), n.getMonth(), n.getDate() + dd, h, m)).slice(0, 14) + pad(m);
+  const h = n.getHours() + n.getMinutes() / 60;
+  return {
+    current: { temperature_2m: Math.round(24 + 6 * Math.sin((h - 9) / 24 * TAU)), apparent_temperature: Math.round(25 + 6 * Math.sin((h - 9) / 24 * TAU)),
+      relative_humidity_2m: 58, weather_code: 2, wind_speed_10m: 11, wind_direction_10m: 120, is_day: h > 6.6 && h < 17.9 ? 1 : 0 },
+    hourly: { time, temperature_2m: temp, precipitation_probability: rain },
+    daily: { sunrise: [-1, 0, 1, 2].map(dd => at(dd, 6, 38)), sunset: [-1, 0, 1, 2].map(dd => at(dd, 17, 56)) },
+    utc_offset_seconds: off, air: { us_aqi: 82, pm2_5: 26 }, loc: { name: (S.city || 'bengaluru').toLowerCase() },
+    fetched_at: nowMs(), unit: 'celsius', q: '', offline: false,
+  };
+}
 function restartWeather() {
   clearInterval(wxTimer); WX = null; wxStatus = 'waiting'; DATA_VER++;
+  if (S.wxfake && S.showWeather) { WX = fakeWeather(); wxStatus = ''; themeWeather(); wxTimer = setInterval(() => { WX = fakeWeather(); DATA_VER++; }, 15 * 60 * 1000); return; }
   if (!S.showWeather) { themeWeather(); return; }
   const old = store.get('gemm.wx');
   if (old && old.unit === (S.units ? 'fahrenheit' : 'celsius') && old.q === (S.city || '').trim().toLowerCase()) WX = old;
@@ -283,6 +309,7 @@ async function fetchAgenda() {
   if (S.ics.length && S.showAgenda) {
     try {
       const j = await postJSON('/api/ics', { urls: S.ics });
+      if (j.raw) j.events = await expandHere(j.raw);       // the local helper sends the files; expand them here
       AG = j.events.map(e => e.allDay ? { t: e.title, ad: true, s: +localDate(e.start), e: +localDate(e.end) }
         : { t: e.title, s: Date.parse(e.start), e: Date.parse(e.end) });
       agStatus = j.errors && j.errors.length && !j.events.length ? 'calendar error' : '';
@@ -290,6 +317,7 @@ async function fetchAgenda() {
     } catch (e) {
       const c = store.get('tw.ag');
       if (c && c.q === q) { AG = c.AG; agStatus = 'offline'; } else { AG = null; agStatus = 'calendar error'; }
+      retrySoon();
     }
   } else { AG = null; agStatus = ''; }
   const local = S.tasks.split(/\n|;/).map(x => x.trim()).filter(Boolean).map(t => ({ t }));
@@ -298,11 +326,24 @@ async function fetchAgenda() {
     try {
       remote = (await postJSON('/api/todoist', { token: S.todoist, today: (d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`)(new Date(nowMs())) })).tasks.map(x => ({ t: x.content, p: x.priority, over: x.overdue }));
       tkStatus = ''; store.set('tw.tk', remote);
-    } catch (e) { remote = store.get('tw.tk') || []; tkStatus = 'todoist error'; }
+    } catch (e) { remote = store.get('tw.tk') || []; tkStatus = 'todoist error'; retrySoon(); }
   } else tkStatus = '';
   TK = (S.todoist || local.length) ? [...remote, ...local] : null;
   widgetsOff();
   DATA_VER++; needDraw = true; kick();
+}
+// after a failed fetch (offline at login, the helper still starting) try again in 30 s, not 10 min
+let retryT = null;
+function retrySoon() { if (!retryT) retryT = setTimeout(() => { retryT = null; fetchAgenda(); }, 30000); }
+let icsLib = null;
+function expandHere(raw) {
+  icsLib = icsLib || new Promise((ok, no) => {
+    const sc = document.createElement('script'); sc.src = 'ical-local.js'; sc.onload = ok; sc.onerror = no; document.head.append(sc);
+  });
+  return icsLib.then(() => {
+    const n = Date.now();
+    return window.TW_ICS.expand(raw, n - 12 * 36e5, n + 7 * 864e5).sort((a, b) => (a.start < b.start ? -1 : 1)).slice(0, 80);
+  });
 }
 function widgetsOff() {
   if (!S.showAgenda) { AG = null; agStatus = ''; }
@@ -366,7 +407,7 @@ function frame(ts) {
   rafOn = false;
   if (!built) return;
   const t = tsec(), busy = TH.busy(t), sw = swRunning();
-  const gap = busy ? (S.motion === 0 ? 33 : 66) : 100;
+  const gap = busy ? (S.motion === 0 ? (Q.get('fps') === '60' ? 16 : 33) : 66) : 100;   // ?fps=60 for the promo render
   if (needDraw || ((busy || sw) && ts - lastDraw >= gap - 4)) {
     needDraw = false; lastDraw = ts;
     if (TH.step) TH.step(t); TH.draw(t); finish();
@@ -433,6 +474,11 @@ function livelyPropertyListener(name, val) {
     }
     case 'showAgenda': S.showAgenda = !!val; applySoon('agenda'); return;
     case 'showTasks': S.showTasks = !!val; applySoon('agenda'); return;
+    case 'privateMode': {
+      const want = val ? 'local' : '';
+      if (want !== (localStorage.getItem('tw.api') || '')) { localStorage.setItem('tw.api', want); location.reload(); }
+      return;
+    }
     case 'refreshWeather': store.set('gemm.iploc', null); applySoon('weather'); return;
     default: return;
   }
@@ -445,7 +491,7 @@ window.addEventListener('hashchange', () => {
   if (themeOf(n) !== THEME) { location.reload(); return; }
   Object.assign(S, n);
   const ch = ks => ks.some(k => JSON.stringify(o[k]) !== JSON.stringify(n[k]));
-  if (ch(['city', 'units', 'showWeather'])) applySoon('weather');
+  if (ch(['city', 'units', 'showWeather', 'wxfake'])) applySoon('weather');
   if (ch(['motion', 'snap'])) applySoon('motion');
   if (ch(['matrixLive'])) applySoon('matrix');
   if (ch(['ics', 'todoist', 'tasks', 'demo', 'showAgenda', 'showTasks'])) applySoon('agenda');

@@ -5,12 +5,12 @@ from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright
 OUT = Path(__file__).resolve().parent / 'out'; OUT.mkdir(exist_ok=True)
-site = sys.argv[1] if len(sys.argv) > 1 else 'tilewall.vercel.app'
+site = sys.argv[1] if len(sys.argv) > 1 else 'tilewall-app.vercel.app'
 paths = []
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', headless=True)
     pg = b.new_page(viewport={'width': 1080, 'height': 1400}, device_scale_factor=1)
-    pg.goto(f'http://localhost:5177/promo/carousel.html?site={site}'); pg.wait_for_timeout(2500)
+    pg.goto(f'http://localhost:5177/promo/carousel.html?site={site}'); pg.wait_for_timeout(3500)
     for i, el in enumerate(pg.query_selector_all('section.s'), 1):
         path = OUT / f'carousel-{i}.png'; el.screenshot(path=str(path)); paths.append(path)
     b.close()

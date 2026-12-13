@@ -1,57 +1,64 @@
 # LinkedIn launch kit
 
 Files (in `promo/out/`):
-- `tilewall-linkedin.mp4`: 30 s, 1080×1350 (4:5), for a native video post.
-- `tilewall-carousel.pdf`: 7 slides. Post it as a **document** (Add a document → upload PDF, title: "My desktop runs a matmul").
-- `../shots/hero-1920.png`: clean full-size screenshot.
+- `tilewall-1080x1350.mp4`: the 46 s film, 4:5, with its own score. Post it as a native video.
+- `tilewall-1920x1080.mp4`: the same film in 16:9, for the README, GitHub, the site or YouTube.
+- `tilewall-carousel.pdf`: 8 slides. Post it as a **document** (Add a document → upload PDF, title: "My desk, rendered as compute").
+- `../shots/th-*.png`: 4K stills of every theme at 10:08.
 
-Post the video OR the carousel first; use the other a week later as a follow-up ("people asked how the matrix part works").
+Rebuild everything: start the dev server (`node dev/server.js`), then
+`python3 promo/music.py && python3 promo/render.py 1080 1350 && python3 promo/render.py 1920 1080 --dsf 1.5`
+`python3 promo/gen_shots.py && python3 promo/make_carousel.py <site>`
+(pass `--site <your domain>` to render.py so the end card shows the real address).
 
-Add one real photo of your actual desk/monitor running it if you can. It reads as more genuine than renders.
+Post the video first; the carousel a week later as a follow-up ("people asked how each one works").
+A real photo of your own laptop + monitor running two themes reads as more genuine than any render. Add it as a comment.
 
 ---
 
 ## Post: version A (story)
 
-My desktop runs a matrix multiply.
+My desk, rendered as compute.
 
-The left half of my wallpaper is a tiled GEMM: a row of A and a column of B stream into one tile of C, k-tile by k-tile, the way a CUDA thread block walks through shared memory. Then it moves to the next tile. When C is full, it wipes and starts over.
+I turned my wallpaper into four live ones, each a real piece of ML / GPU machinery, drawn from my own day:
 
-The right half is a clock drawn in the same tiles. The 12 big tiles around the dial aren't decoration: they're the next 12 hours of temperature. Dots are rain chance. Every minute a wave runs round the dial.
+▪ GEMM: a tiled matrix multiply that actually runs, k-tile by k-tile, like a CUDA thread block. The clock's dial is the next 12 hours of weather.
+▪ ATTENTION: the day as 24 tokens. Four heads (temperature, rain, calendar, free time), a causal attention map, and "now" attending to what's next.
+▪ DIE: my desk as a chip. Agenda in L2$, tasks in the register file, and every second the clock edge runs down an H-tree.
+▪ DESCENT: the next 20 hours as a loss landscape. I'm the ball, meetings are hills, loss is the tasks I haven't done.
 
-I built it for my own Linux setup, and then my brother wanted it on Windows. So I made it work everywhere:
+It started on my Linux setup, then my brother wanted it on Windows, so now it runs everywhere:
 ▪ Windows (Lively), macOS (Plash), Linux (one command)
-▪ your calendar (any iCal link) and Todoist tasks in the corners
-▪ any colour, your own tagline, set up in 2 minutes with a live preview
+▪ laptop + monitor: a different theme on each screen
+▪ Google / Outlook / iCloud calendar and Todoist, or just a typed list
 ▪ no account: your settings live in the link itself
 
-It's free and open source. Link in the first comment. 👇
+Free and open source. Link in the first comment. 👇
 
-I'd love feedback, especially from GPU folks: what should the matrix show next? Tensor-core fragments? A softmax pass?
+Which one would you run? And what should theme #5 be? (I'm thinking a KV cache.)
 
-#CUDA #GPU #OpenSource #SideProject #WebDev #Linux
+#CUDA #MachineLearning #OpenSource #SideProject #CreativeCoding
 
 ## Post: version B (short)
 
-I made my wallpaper run a matmul. 🟩
+I made my wallpaper do machine learning. 🟩
 
-Left: a tiled GEMM that actually computes, tile by tile.
-Right: a clock whose dial is the next 12 hours of weather.
-Corners: my calendar and tasks.
+A matmul that runs. An attention map of my day. My desk as a chip. My to-do list as gradient descent.
 
-Now it runs on Windows, macOS and Linux, free and open source, with a 2-minute setup.
+Four live wallpapers, Windows / macOS / Linux, one per screen if you have two. Free, open source, 2-minute setup.
 Link in the comments.
 
-#CUDA #OpenSource #SideProject
+#CUDA #MachineLearning #OpenSource
 
 ## First comment (post right after publishing)
 
 Make yours: https://SITE/setup/
 Code: https://GITHUB
-(Works with Google/Outlook/iCloud calendars and Todoist. Nothing is stored on a server.)
+(Settings live in your link; nothing about your calendar is stored anywhere.)
 
 ## Notes
-- Upload the mp4 natively; don't post a YouTube link.
+- Upload the mp4 natively; don't post a YouTube link. No captions needed: every line is on screen.
 - Put links in the first comment, not in the post body.
-- Weekday morning (9–11 am IST, or US morning if you want US recruiters) usually does better than a weekend night.
+- Weekday morning (9–11 am IST, or US morning for US recruiters) usually does better than a weekend night.
 - Reply to every comment in the first hour.
+- Music is synthesised by `promo/music.py`: no licence issues anywhere.

@@ -10,7 +10,7 @@
 <body class="setup">
 <header class="nav">
   <a class="brand" href="/"><span class="logo"></span>tilewall</a>
-  <nav><a href="/">home</a><a href="/wall/#demo=1" target="_blank">full-screen demo</a><a href="https://github.com/" id="gh">github</a></nav>
+  <nav><a href="/">home</a><a href="/wall/#demo=1" target="_blank">full-screen demo</a><a href="https://github.com/vedanshmathur7/tilewall" id="gh">github</a></nav>
 </header>
 
 <main class="setup-grid">
@@ -84,6 +84,32 @@
       </details>
       <label for="tasks">…or just type a list (one per line)</label>
       <textarea id="tasks" rows="3" placeholder="ship the side project&#10;2 DSA problems&#10;call home"></textarea>
+    </section>
+
+    <section id="priv">
+      <h2><i>◆</i> Private mode <span class="opt">optional</span></h2>
+      <div class="site-only">
+        <p class="hint">Your calendar link and Todoist token live in your wallpaper link. On this website they pass through our server each time the wallpaper refreshes: used once, never stored or logged. Want them to <b>never leave your computer</b>? Install the small <b>Tilewall helper</b> (free, open source). It runs this same page and your wallpaper on your own computer, at <code>127.0.0.1</code>, and fetches your calendar from there.</p>
+        <div class="tabs small" role="tablist"><button type="button" data-hos="win" class="on">Windows</button><button type="button" data-hos="mac">macOS</button><button type="button" data-hos="linux">Linux</button></div>
+        <div class="hsteps" data-hos="win">
+          <p class="hint">Open <b>PowerShell</b> (Start → type “powershell”) and paste:</p>
+          <div class="test cmd"><input id="hWin" readonly><button type="button" data-copy="hWin">copy</button></div>
+          <p class="hint">or <a id="hWinExe" href="https://github.com/vedanshmathur7/tilewall/releases/latest/download/tilewall-helper-windows.exe">download the .exe</a> and run it (Windows may ask “run anyway?”: it's unsigned).</p>
+        </div>
+        <div class="hsteps" data-hos="mac" hidden>
+          <p class="hint">Open <b>Terminal</b> and paste:</p>
+          <div class="test cmd"><input id="hMac" readonly><button type="button" data-copy="hMac">copy</button></div>
+        </div>
+        <div class="hsteps" data-hos="linux" hidden>
+          <p class="hint">In a terminal:</p>
+          <div class="test cmd"><input id="hLin" readonly><button type="button" data-copy="hLin">copy</button></div>
+        </div>
+        <p class="hint">It opens this setup page again, from your computer. Make your link there: it will start with <code>http://127.0.0.1:47811</code>. No admin rights; it starts when you log in.</p>
+      </div>
+      <div class="helper-only" hidden>
+        <p class="hint ok">✓ <b>You're in private mode.</b> This page and your wallpaper run on this computer. Your calendar and tasks are fetched from here and never pass through tilewall's server.</p>
+        <p class="hint">Windows + Lively: if after a restart the wallpaper loads before the helper, it fills in within 30 seconds. Remove the helper any time: <button type="button" id="hRemove">remove helper</button> <small id="hRemoveOut" class="out"></small></p>
+      </div>
     </section>
 
     <section>
@@ -168,6 +194,24 @@
 const $ = id => document.getElementById(id);
 const SWATCHES = ['#76b900', '#00b4ff', '#ffb000', '#ff4fd8', '#ff5a4f', '#9b7bff', '#e6eae4'];
 const DEF_TAG = 'make it fast. profile it. ship it.';
+// private mode: served by the local helper?
+const HELPER_MODE = location.port === '47811';
+const PUBLIC = HELPER_MODE ? 'https://tilewall-app.vercel.app' : location.origin;   // replaced by build.sh
+document.querySelectorAll('.site-only').forEach(e => e.hidden = HELPER_MODE);
+document.querySelectorAll('.helper-only').forEach(e => e.hidden = !HELPER_MODE);
+$('hWin').value = `irm ${PUBLIC}/helper.ps1 | iex`;
+$('hMac').value = $('hLin').value = `curl -fsSL ${PUBLIC}/helper.sh | bash`;
+document.querySelectorAll('[data-hos]').forEach(b => b.tagName === 'BUTTON' && (b.onclick = () => {
+  document.querySelectorAll('button[data-hos]').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.hsteps').forEach(x => x.hidden = x.dataset.hos !== b.dataset.hos);
+}));
+if (/Mac/.test(navigator.platform)) document.querySelector('button[data-hos="mac"]').click();
+else if (/Linux/.test(navigator.platform)) document.querySelector('button[data-hos="linux"]').click();
+if (HELPER_MODE) $('hRemove').onclick = async () => {
+  if (!confirm('Remove the Tilewall helper? Wallpapers using a 127.0.0.1 link will stop updating.')) return;
+  try { const r = await fetch('/api/uninstall', { method: 'POST' }); const j = await r.json(); $('hRemoveOut').textContent = j.ok || j.error; }
+  catch (e) { $('hRemoveOut').textContent = 'removed'; }
+};
 const origin = location.origin;
 const THEMES = {
   gemm: { name: 'GEMM', what: 'a matrix multiply that keeps computing + a tile clock', views: ['Everything', 'Clock + weather (big)', 'Matrix + agenda'] },
@@ -337,8 +381,8 @@ document.querySelectorAll('[data-copy]').forEach(btn => btn.onclick = async () =
   try { await navigator.clipboard.writeText(el.value); } catch (e) { document.execCommand('copy'); }
   btn.textContent = 'copied'; setTimeout(() => btn.textContent = 'copy', 1400);
 });
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+document.querySelectorAll('.tabs button[data-os]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button[data-os]').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.steps').forEach(s => s.hidden = s.dataset.os !== b.dataset.os);
 });
 const ua = navigator.userAgent;

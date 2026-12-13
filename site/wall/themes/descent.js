@@ -223,9 +223,10 @@ function buildBase(d) {
   // agenda status when there's nothing on the landscape
   if (!M.hills.length) txt(c, AG ? 'no events in the next 20h · clear terrain' : S.showAgenda ? 'add a calendar in setup: your events become hills on the path' : '', 960, HZ - 28, FA, 400, ANNOT, 'center');
   // tagline, bottom-left over a dark plate
-  const g2 = c.createLinearGradient(0, 900, 0, 1080);
-  g2.addColorStop(0, 'rgba(11,15,12,0)'); g2.addColorStop(0.5, 'rgba(11,15,12,0.75)'); g2.addColorStop(1, 'rgba(11,15,12,0.9)');
-  c.fillStyle = g2; c.fillRect(0, 900, 760, 180);
+  c.save(); c.translate(300, 1060); c.scale(3.2, 1);           // a soft elliptical plate: no hard edge
+  const g2 = c.createRadialGradient(0, 0, 0, 0, 0, 160);
+  g2.addColorStop(0, 'rgba(11,15,12,0.9)'); g2.addColorStop(0.55, 'rgba(11,15,12,0.7)'); g2.addColorStop(1, 'rgba(11,15,12,0)');
+  c.fillStyle = g2; c.fillRect(-160, -160, 320, 320); c.restore();
   c.fillStyle = css(G); c.fillRect(56, 960.5, 46, 3);
   txt(c, fitText(c, S.tagline, 22, 500, 680), 56, 1002, 22, 500, TEXT);
   txt(c, fitText(c, subline('minimise the loss · one step at a time'), 16, 400, 680), 56, 1030, 16, 400, mix(G, 0.85));
