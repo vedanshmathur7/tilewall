@@ -22,28 +22,30 @@
   <div>
     <div class="kicker">LIVE WALLPAPER · FREE · OPEN SOURCE</div>
     <h1>Your desk,<br>rendered as <em>compute</em>.</h1>
-    <p>Four live wallpapers: a matrix multiply, an attention map, a chip, a loss landscape. Your clock, weather, agenda and tasks live inside each one. Laptop + monitor? Give each screen its own.</p>
+    <p>Live wallpapers that are real compute. The series so far: a matrix multiply, an attention map, a chip, a loss landscape. Your clock, weather, agenda and tasks live inside each one. Laptop + monitor? Give each screen its own.</p>
     <div class="cta">
       <a class="btn" href="/setup/">Make yours · 2 min →</a>
-      <a class="btn ghost" href="/wall/#demo=1" target="_blank">Full-screen demo</a>
+      <a class="btn ghost" href="/demo/">Full-screen demo</a>
     </div>
     <div class="os"><b>Windows</b> via Lively · <b>macOS</b> via Plash · <b>Linux</b> one command</div>
   </div>
   <div class="monitor">
-    <div class="screen"><iframe src="/wall/#demo=1&city=bengaluru" title="Tilewall live demo" loading="eager"></iframe></div>
+    <div class="screen" id="heroScr"><iframe src="/wall/#demo=1&city=bengaluru&theme=gemm" title="Tilewall live demo · GEMM" loading="eager" class="on"></iframe></div>
     <div class="stand"></div>
+    <div class="htabs" id="htabs"></div>
   </div>
 </section>
 
 <section class="band" id="themes">
-  <h2 class="reveal">Four themes, one data core</h2>
-  <p class="sub reveal">Each theme is a real piece of compute, and the widgets are part of it, not stuck on top. Hover a card to see it live; click it for the full-size preview. Or watch <a href="/demo/">all four, full screen</a>.</p>
+  <h2 class="reveal">Every theme, one data core</h2>
+  <p class="sub reveal">Each theme is a real piece of compute, and the widgets are part of it, not stuck on top. Hover a card to see it live; click it for the full-size preview. Or watch <a href="/demo/">them all, full screen</a>.</p>
   <div class="feats themes4">
     <article class="feat reveal" data-theme="gemm"><img src="/assets/theme-gemm.png" alt="GEMM theme"><div><h3><i>GEMM</i>a kernel you can watch</h3><p>A tiled matrix multiply streams k-tile by k-tile into its output, next to a clock drawn in the same tiles whose dial is the next 12 hours of weather.</p></div></article>
     <article class="feat reveal" data-theme="attn"><img src="/assets/theme-attn.png" alt="ATTENTION theme"><div><h3><i>ATTENTION</i>your day as tokens</h3><p>24 hour-tokens, four heads (temperature, rain, calendar, free time), a causal attention map, and arcs from <b>now</b> to your next events, weighted by softmax.</p></div></article>
     <article class="feat reveal" data-theme="die"><img src="/assets/theme-die.png" alt="DIE theme"><div><h3><i>DIE</i>your desk as a chip</h3><p>Agenda in the L2 cache, tasks in the register file, weather from the sensor block. Every second the clock edge runs down an H-tree to 64 flip-flops.</p></div></article>
     <article class="feat reveal" data-theme="descent"><img src="/assets/theme-descent.png" alt="DESCENT theme"><div><h3><i>DESCENT</i>your day as a training run</h3><p>A wireframe loss landscape over the next 20 hours. You are the ball; meetings are hills; the far ridge is the temperature. Loss = the tasks you haven't finished.</p></div></article>
   </div>
+  <p class="next reveal"><span>rev B</span> next kernel compiling<i>_</i></p>
   <p class="sub reveal" style="margin-top:28px"><b style="color:var(--tx)">Two screens?</b> Laptop on ATTENTION, monitor on the DIE clock block, agenda on one, tasks on the other. The setup page makes a link for each.</p>
 </section>
 
@@ -92,10 +94,40 @@ document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click
 if (location.hash) history.replaceState(null, '', location.pathname + location.search);   // old #links still land, then the URL is clean
 
 // ---- the hero wallpaper only runs while you can see it
-const hero = document.querySelector('.hero .screen iframe') || document.querySelector('.screen iframe');
-let heroSeen = true, lbOpen = false;
-const heroPause = () => { try { hero.contentWindow.TW_PAUSE && hero.contentWindow.TW_PAUSE(!heroSeen || lbOpen); } catch (e) {} };
-if (hero) { new IntersectionObserver(es => { heroSeen = es[0].isIntersecting; heroPause(); }).observe(hero); hero.addEventListener('load', heroPause); }
+// ---- hero: the monitor cycles through every theme (one wallpaper running at a time), tabs under the stand
+const heroScr = document.getElementById('heroScr'), htabs = document.getElementById('htabs');
+const HT = TWViewer.THEMES, HPER = 9000;
+let hero = heroScr.querySelector('iframe'), hi = 0, ht0 = performance.now(), heroSeen = true, lbOpen = false, hseq = 0, hHold = false;
+htabs.innerHTML = HT.map((t, j) => `<button data-j="${j}" title="${t.line}">${t.name}<i></i></button>`).join('');
+const heroRunning = () => heroSeen && !lbOpen && !document.hidden;
+const heroPause = () => { try { hero.contentWindow.TW_PAUSE && hero.contentWindow.TW_PAUSE(!heroRunning()); } catch (e) {} };
+function heroShow(j) {
+  hi = (j + HT.length) % HT.length; ht0 = performance.now();
+  htabs.querySelectorAll('button').forEach((b, k) => b.classList.toggle('on', k === hi));
+  const my = ++hseq, f = document.createElement('iframe'), t = HT[hi];
+  f.title = 'Tilewall live demo · ' + t.name; f.src = `/wall/#demo=1&city=bengaluru&theme=${t.k}`;
+  heroScr.querySelectorAll('iframe:not(.on)').forEach(x => x.remove());
+  f.onload = () => { const t1 = performance.now(); (function wait() {
+    let ok = false; try { ok = f.contentWindow.TW_READY; } catch (e) { ok = true; }
+    if (!ok && performance.now() - t1 < 4000) return setTimeout(wait, 50);
+    if (my !== hseq) return f.remove();
+    const old = hero; hero = f; f.classList.add('on'); heroPause();
+    setTimeout(() => old.remove(), 800);
+  })(); };
+  heroScr.append(f);
+}
+htabs.querySelectorAll('button').forEach(b => b.onclick = () => { hHold = true; heroShow(+b.dataset.j); });
+htabs.querySelector('button').classList.add('on');
+hero.addEventListener('load', heroPause);
+new IntersectionObserver(es => { heroSeen = es[0].isIntersecting; heroPause(); ht0 = performance.now(); }).observe(heroScr);
+document.addEventListener('visibilitychange', heroPause);
+(function heroTick() {                           // progress bar on the active tab; next theme when it fills (stops once you pick one)
+  const u = hHold ? 0 : Math.min(1, (performance.now() - ht0) / HPER);
+  htabs.querySelectorAll('button i').forEach((b, k) => b.style.transform = `scaleX(${k === hi ? u : 0})`);
+  if (!heroRunning()) ht0 = performance.now() - u * HPER;   // hold the timer while it can't be seen
+  else if (!hHold && u >= 1) heroShow(hi + 1);
+  setTimeout(heroTick, 100);
+})();
 
 // ---- click a card: the theme full-size in a lightbox, with arrows and tabs for the others (Esc, ✕ or the backdrop closes it)
 const lb = document.createElement('div'); lb.id = 'lb'; lb.hidden = true;
