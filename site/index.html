@@ -84,40 +84,59 @@ document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDel
 </script>
 <script src="/assets/viewer.js"></script>
 <script>
-// click a card: the theme full-size in a lightbox, with arrows and tabs for the others
+// ---- in-page links (#themes, #install…): smooth scroll, no history entries, so Back leaves the page
+document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+  const t = document.querySelector(a.getAttribute('href')); if (!t) return;
+  e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}));
+if (location.hash) history.replaceState(null, '', location.pathname + location.search);   // old #links still land, then the URL is clean
+
+// ---- the hero wallpaper only runs while you can see it
+const hero = document.querySelector('.hero .screen iframe') || document.querySelector('.screen iframe');
+let heroSeen = true, lbOpen = false;
+const heroPause = () => { try { hero.contentWindow.TW_PAUSE && hero.contentWindow.TW_PAUSE(!heroSeen || lbOpen); } catch (e) {} };
+if (hero) { new IntersectionObserver(es => { heroSeen = es[0].isIntersecting; heroPause(); }).observe(hero); hero.addEventListener('load', heroPause); }
+
+// ---- click a card: the theme full-size in a lightbox, with arrows and tabs for the others (Esc, ✕ or the backdrop closes it)
 const lb = document.createElement('div'); lb.id = 'lb'; lb.hidden = true;
 lb.innerHTML = '<div class="lbin"></div>'; document.body.append(lb);
 let viewer = null;
 function openLB(theme) {
+  if (viewer) return;
+  stopHovers(); lbOpen = true; heroPause();
   lb.hidden = false; document.body.style.overflow = 'hidden';
   viewer = TWViewer.mount(lb.querySelector('.lbin'), { theme, autoplay: false, onClose: closeLB });
-  history.pushState({ lb: 1 }, '', '#demo-' + theme);
 }
 function closeLB() {
   if (!viewer) return;
   viewer.destroy(); viewer = null; lb.hidden = true; document.body.style.overflow = '';
-  if (location.hash.startsWith('#demo-')) history.back();
+  lbOpen = false; heroPause();
 }
 lb.addEventListener('click', e => { if (e.target === lb) closeLB(); });
-window.addEventListener('popstate', () => { if (viewer && !location.hash.startsWith('#demo-')) { viewer.destroy(); viewer = null; lb.hidden = true; document.body.style.overflow = ''; } });
+
+// ---- hover a card: that theme live in the card, only while the mouse is on it
+const hovers = new Set();
+function stopHovers() { hovers.forEach(f => f()); }
 document.querySelectorAll('.themes4 .feat').forEach(card => {
   card.tabIndex = 0; card.setAttribute('role', 'button'); card.setAttribute('aria-label', 'Preview the ' + card.dataset.theme + ' theme');
   card.addEventListener('click', () => openLB(card.dataset.theme));
   card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLB(card.dataset.theme); } });
-});
-if (location.hash.startsWith('#demo-')) openLB(location.hash.slice(6));
-document.querySelectorAll('.themes4 .feat').forEach(card => {
-  let fr = null;
+  const img = card.querySelector('img'), box = document.createElement('div');
+  box.style.cssText = 'position:relative'; img.replaceWith(box); box.append(img);
+  let fr = null, offT = null;
+  const off = () => { clearTimeout(offT); if (fr) { fr.remove(); fr = null; } hovers.delete(off); };
   card.addEventListener('mouseenter', () => {
-    if (fr) return;
+    clearTimeout(offT);
+    if (fr || viewer || matchMedia('(hover: none)').matches) return;
     fr = document.createElement('iframe');
     fr.src = `/wall/#demo=1&city=bengaluru&theme=${card.dataset.theme}`;
-    fr.title = card.dataset.theme + ' live';
+    fr.title = card.dataset.theme + ' live'; fr.tabIndex = -1;
     fr.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity .4s';
-    fr.onload = () => setTimeout(() => fr.style.opacity = 1, 900);
-    const img = card.querySelector('img'), box = document.createElement('div');
-    box.style.cssText = 'position:relative'; img.replaceWith(box); box.append(img, fr);
+    const me = fr;
+    fr.onload = () => { (function wait(n) { let ok = false; try { ok = me.contentWindow.TW_READY; } catch (e) {} if (ok || n > 80) me.style.opacity = 1; else setTimeout(() => wait(n + 1), 50); })(0); };
+    box.append(fr); hovers.add(off);
   });
+  card.addEventListener('mouseleave', () => { clearTimeout(offT); offT = setTimeout(off, 250); });
 });
 </script>
 </body>

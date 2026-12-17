@@ -21,14 +21,12 @@ html,body{margin:0;height:100%;background:#050706}
 <div id="v"></div>
 <script src="/assets/viewer.js"></script>
 <script>
-// /demo/#attn opens on that theme; the hash follows the theme you're on, so links can be shared
-const start = location.hash.slice(1);
+// /demo/?theme=attn (or #attn) opens on that theme; the URL is left alone after that
+const want = new URLSearchParams(location.search).get('theme') || location.hash.slice(1);
+const start = TWViewer.THEMES.some(t => t.k === want) ? want : '';
+if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 const home = document.querySelector('.home');
-const v = TWViewer.mount(document.getElementById('v'), {
-  theme: start, autoplay: !start,
-  onChange: k => history.replaceState(null, '', '#' + k),
-});
-window.addEventListener('hashchange', () => v.show(location.hash.slice(1)));
+TWViewer.mount(document.getElementById('v'), { theme: start, autoplay: !start });
 // hide the home link together with the viewer's controls
 new MutationObserver(() => { home.style.opacity = document.querySelector('.twv').classList.contains('idle') ? 0 : 1; })
   .observe(document.querySelector('.twv'), { attributes: true, attributeFilter: ['class'] });

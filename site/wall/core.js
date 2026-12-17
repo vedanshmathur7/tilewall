@@ -401,11 +401,13 @@ function sprite(size) {
 }
 
 // ---------------- loop: draws only when something changes ----------------
-let rafOn = false, needDraw = true, lastDraw = 0;
+let rafOn = false, needDraw = true, lastDraw = 0, PAUSED = false;
+// a page that embeds the wall (the site's demos) can pause it while it is off screen: frame.contentWindow.TW_PAUSE(true)
+window.TW_PAUSE = p => { PAUSED = !!p; if (!PAUSED) { needDraw = true; kick(); } };
 function kick() { if (!rafOn) { rafOn = true; requestAnimationFrame(frame); } }
 function frame(ts) {
   rafOn = false;
-  if (!built) return;
+  if (!built || PAUSED) return;
   const t = tsec(), busy = TH.busy(t), sw = swRunning();
   const gap = busy ? (S.motion === 0 ? (Q.get('fps') === '60' ? 16 : 33) : 66) : 100;   // ?fps=60 for the promo render
   if (needDraw || ((busy || sw) && ts - lastDraw >= gap - 4)) {
@@ -420,7 +422,7 @@ function tick() {
   TH.tick(d, tsec());
 }
 function onSecond() {
-  if (built && !document.hidden) { tick(); needDraw = true; kick(); }
+  if (built && !document.hidden && !PAUSED) { tick(); needDraw = true; kick(); }
   setTimeout(onSecond, 1000 - nowMs() % 1000 + 8);
 }
 
@@ -516,6 +518,7 @@ function boot() {
     restartAgenda();
     tick();
     needDraw = true; kick();
+    requestAnimationFrame(() => requestAnimationFrame(() => { window.TW_READY = true; }));   // first frame is on screen
     onSecond();
   });
 }

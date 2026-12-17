@@ -40,16 +40,28 @@
       <div class="bar"><div class="info"></div><div class="tabs">${THEMES.map((t, j) => `<button data-j="${j}">${t.name}<i></i></button>`).join('')}</div></div>
     </div></div>`;
     const box = root.querySelector('.twv'), ui = box.querySelector('.ui'), q = s => box.querySelector(s);
-    const frames = [document.createElement('iframe'), document.createElement('iframe')];
-    frames.forEach(f => { f.title = 'Tilewall live wallpaper'; f.setAttribute('allow', 'fullscreen'); box.insertBefore(f, ui); });
     const hit = document.createElement('div'); hit.className = 'hit'; box.insertBefore(hit, ui);   // iframes swallow mouse moves: catch them here
-    let front = 0;
+    // one live wallpaper at a time: each switch makes a fresh iframe (no history entries, a clean load event),
+    // fades it in over the old one, then removes the old one so only one is ever running
+    let cur = null, seq = 0;
     const src = k => `/wall/#demo=1&city=bengaluru&theme=${k}`;
     function show(j, instant) {
       i = (j + THEMES.length) % THEMES.length; t0 = performance.now();
-      const t = THEMES[i], back = frames[1 - front];
-      back.onload = () => { setTimeout(() => { back.classList.add('on'); frames[front].classList.remove('on'); front = 1 - front; }, instant ? 0 : 450); };
-      back.src = src(t.k);
+      const t = THEMES[i], my = ++seq, f = document.createElement('iframe');
+      f.title = 'Tilewall live wallpaper · ' + t.name; f.src = src(t.k);
+      const swap = () => {
+        if (my !== seq) { f.remove(); return; }           // clicked past it while it loaded
+        f.classList.add('on');
+        const old = cur; cur = f;
+        if (old) setTimeout(() => old.remove(), 800);         // the new one fades in on top, then the old one goes
+      };
+      // fade in once the wall has drawn its first frame (not just when the page loaded), at most 4 s
+      f.onload = () => { const t1 = performance.now(); (function wait() {
+        let ok = false; try { ok = f.contentWindow.TW_READY; } catch (e) { ok = true; }
+        if (ok || performance.now() - t1 > 4000) swap(); else setTimeout(wait, 50);
+      })(); };
+      box.querySelectorAll('iframe:not(.on)').forEach(x => x.remove());   // drop loads that never got shown
+      box.insertBefore(f, hit);
       q('.info').innerHTML = `<b>${t.name}</b> · <span>${t.line}</span><p>${t.d}</p>`;
       box.querySelectorAll('.tabs button').forEach((b, k) => b.classList.toggle('on', k === i));
       q('.mk').href = `/setup/?theme=${t.k}`;
@@ -84,7 +96,7 @@
       requestAnimationFrame(tick);
     })();
     setPlay(auto); show(i, true); wake();
-    return { show: j => show(typeof j === 'string' ? THEMES.findIndex(t => t.k === j) : j), destroy() { live = false; document.removeEventListener('keydown', key); root.innerHTML = ''; } };
+    return { show: j => show(typeof j === 'string' ? THEMES.findIndex(t => t.k === j) : j), destroy() { live = false; seq++; document.removeEventListener('keydown', key); root.innerHTML = ''; } };
   }
   window.TWViewer = { mount, THEMES };
 })();

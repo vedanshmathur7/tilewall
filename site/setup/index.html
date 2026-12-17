@@ -306,7 +306,7 @@ function update() {
     const pv = '/wall/#' + params(n, true).p.toString();
     if (n === 1) $('tab1').href = pv;
     if (pv === last[n]) continue;
-    last[n] = pv; $('pv' + n).src = pv;     // only the fragment changes: the page re-reads it (and reloads itself for a new theme)
+    last[n] = pv; setFrame($('pv' + n), pv);
   }
   if ($('imgScr').value === '2' && !n2) $('imgScr').value = '1';
   try { localStorage.setItem('tw.setup2', JSON.stringify(save())); } catch (e) {}
@@ -325,6 +325,11 @@ function save() {
   const o = {};
   document.querySelectorAll('#f input, #f select, #f textarea, #sample').forEach((el, i) => { o[el.id || 'i' + i] = el.type === 'checkbox' ? el.checked : el.value; });
   return o;
+}
+// point a preview at a new link without adding a history entry (setting .src would: Back then walked through your edits)
+function setFrame(f, url) {
+  try { if (f.contentWindow && f.contentWindow.location.href !== 'about:blank') { f.contentWindow.location.replace(url); return; } } catch (e) {}
+  f.src = url;
 }
 function restore() {
   let o; try { o = JSON.parse(localStorage.getItem('tw.setup2')); } catch (e) {}
