@@ -123,3 +123,13 @@ textarea{resize:vertical}
 .tabs.small{margin-top:12px}.tabs.small button{padding:6px 12px;font-size:12px}
 .hint.ok{color:#cfe8a8;border-left:3px solid var(--g);padding-left:12px}
 #hRemove{font:500 12px var(--mono);background:transparent;color:var(--tx);border:1px solid #2c3a2d;padding:4px 10px;cursor:pointer}
+/* theme lightbox */
+.themes4 .feat{cursor:zoom-in}
+.themes4 .feat:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+#lb{position:fixed;inset:0;z-index:50;background:rgba(3,5,4,.86);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:3vh 3vw}
+#lb[hidden]{display:none}
+#lb .lbin{width:min(94vw,calc(94vh * 16 / 9));aspect-ratio:16/9;border:1px solid #2c3a2d;border-radius:6px;overflow:hidden;box-shadow:0 40px 140px rgba(0,0,0,.8),0 0 120px -40px rgba(118,185,0,.35)}
+.pvgo{margin-left:auto;display:flex;gap:8px;align-items:center}
+.pvgo button{font:500 12px var(--mono);background:var(--tile);color:var(--tx);border:1px solid #2c3a2d;padding:6px 11px;cursor:pointer;border-radius:2px}
+.pvgo button:hover{border-color:var(--g)}
+.pvgo a{font:400 12px var(--mono);color:var(--mut)}

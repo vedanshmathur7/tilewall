@@ -15,7 +15,7 @@
 <body>
 <header class="nav">
   <a class="brand" href="/"><span class="logo"></span>tilewall</a>
-  <nav><a href="#themes">themes</a><a href="#whats-on-it">what's on it</a><a href="#install">install</a><a href="/setup/">setup</a><a href="https://github.com/vedanshmathur7/tilewall" class="gh">github</a></nav>
+  <nav><a href="#themes">themes</a><a href="/demo/">live demo</a><a href="#whats-on-it">what's on it</a><a href="#install">install</a><a href="/setup/">setup</a><a href="https://github.com/vedanshmathur7/tilewall" class="gh">github</a></nav>
 </header>
 
 <section class="hero">
@@ -37,7 +37,7 @@
 
 <section class="band" id="themes">
   <h2 class="reveal">Four themes, one data core</h2>
-  <p class="sub reveal">Each theme is a real piece of compute, and the widgets are part of it, not stuck on top. Hover a card to see it live.</p>
+  <p class="sub reveal">Each theme is a real piece of compute, and the widgets are part of it, not stuck on top. Hover a card to see it live; click it for the full-size preview. Or watch <a href="/demo/">all four, full screen</a>.</p>
   <div class="feats themes4">
     <article class="feat reveal" data-theme="gemm"><img src="/assets/theme-gemm.png" alt="GEMM theme"><div><h3><i>GEMM</i>a kernel you can watch</h3><p>A tiled matrix multiply streams k-tile by k-tile into its output, next to a clock drawn in the same tiles whose dial is the next 12 hours of weather.</p></div></article>
     <article class="feat reveal" data-theme="attn"><img src="/assets/theme-attn.png" alt="ATTENTION theme"><div><h3><i>ATTENTION</i>your day as tokens</h3><p>24 hour-tokens, four heads (temperature, rain, calendar, free time), a causal attention map, and arcs from <b>now</b> to your next events, weighted by softmax.</p></div></article>
@@ -82,7 +82,30 @@
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
 document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(el); });
 </script>
+<script src="/assets/viewer.js"></script>
 <script>
+// click a card: the theme full-size in a lightbox, with arrows and tabs for the others
+const lb = document.createElement('div'); lb.id = 'lb'; lb.hidden = true;
+lb.innerHTML = '<div class="lbin"></div>'; document.body.append(lb);
+let viewer = null;
+function openLB(theme) {
+  lb.hidden = false; document.body.style.overflow = 'hidden';
+  viewer = TWViewer.mount(lb.querySelector('.lbin'), { theme, autoplay: false, onClose: closeLB });
+  history.pushState({ lb: 1 }, '', '#demo-' + theme);
+}
+function closeLB() {
+  if (!viewer) return;
+  viewer.destroy(); viewer = null; lb.hidden = true; document.body.style.overflow = '';
+  if (location.hash.startsWith('#demo-')) history.back();
+}
+lb.addEventListener('click', e => { if (e.target === lb) closeLB(); });
+window.addEventListener('popstate', () => { if (viewer && !location.hash.startsWith('#demo-')) { viewer.destroy(); viewer = null; lb.hidden = true; document.body.style.overflow = ''; } });
+document.querySelectorAll('.themes4 .feat').forEach(card => {
+  card.tabIndex = 0; card.setAttribute('role', 'button'); card.setAttribute('aria-label', 'Preview the ' + card.dataset.theme + ' theme');
+  card.addEventListener('click', () => openLB(card.dataset.theme));
+  card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLB(card.dataset.theme); } });
+});
+if (location.hash.startsWith('#demo-')) openLB(location.hash.slice(6));
 document.querySelectorAll('.themes4 .feat').forEach(card => {
   let fr = null;
   card.addEventListener('mouseenter', () => {

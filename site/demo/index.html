@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tilewall · live demo of all four themes</title>
+<meta name="description" content="Live demo of Tilewall's four animated wallpapers: GEMM, ATTENTION, DIE and DESCENT. Free for Windows, macOS and Linux.">
+<link rel="icon" href="/assets/icon.svg">
+<link rel="canonical" href="https://tilewall-app.vercel.app/demo/">
+<style>
+@font-face{font-family:JBM;font-weight:400;src:url(/wall/fonts/jbm-regular.woff2) format('woff2')}
+@font-face{font-family:JBM;font-weight:500;src:url(/wall/fonts/jbm-medium.woff2) format('woff2')}
+html,body{margin:0;height:100%;background:#050706}
+#v{position:fixed;inset:0}
+.home{position:fixed;top:18px;left:18px;z-index:5;font:500 13px JBM,monospace;color:#cfd4cd;text-decoration:none;background:rgba(8,11,9,.78);border:1px solid #2c3a2d;padding:8px 13px;border-radius:2px;transition:opacity .5s}
+.home:hover{border-color:#76b900}
+</style>
+</head>
+<body>
+<a class="home" href="/">← tilewall</a>
+<div id="v"></div>
+<script src="/assets/viewer.js"></script>
+<script>
+// /demo/#attn opens on that theme; the hash follows the theme you're on, so links can be shared
+const start = location.hash.slice(1);
+const home = document.querySelector('.home');
+const v = TWViewer.mount(document.getElementById('v'), {
+  theme: start, autoplay: !start,
+  onChange: k => history.replaceState(null, '', '#' + k),
+});
+window.addEventListener('hashchange', () => v.show(location.hash.slice(1)));
+// hide the home link together with the viewer's controls
+new MutationObserver(() => { home.style.opacity = document.querySelector('.twv').classList.contains('idle') ? 0 : 1; })
+  .observe(document.querySelector('.twv'), { attributes: true, attributeFilter: ['class'] });
+</script>
+</body>
+</html>

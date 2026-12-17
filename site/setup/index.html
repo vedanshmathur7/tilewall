@@ -10,7 +10,7 @@
 <body class="setup">
 <header class="nav">
   <a class="brand" href="/"><span class="logo"></span>tilewall</a>
-  <nav><a href="/">home</a><a href="/wall/#demo=1" target="_blank">full-screen demo</a><a href="https://github.com/vedanshmathur7/tilewall" id="gh">github</a></nav>
+  <nav><a href="/">home</a><a href="/demo/">demo: all themes</a><a href="https://github.com/vedanshmathur7/tilewall" id="gh">github</a></nav>
 </header>
 
 <main class="setup-grid">
@@ -127,6 +127,7 @@
       </div>
       <div class="pvbar">
         <label class="ck small"><input type="checkbox" id="sample" checked> preview with sample agenda &amp; tasks</label>
+        <span class="pvgo"><button type="button" class="fsb" data-n="1">⛶ full screen<span class="two-only" hidden> · 1</span></button><button type="button" class="fsb two-only" data-n="2" hidden>⛶ full screen · 2</button><a id="tab1" target="_blank" rel="noopener">new tab ↗</a></span>
       </div>
     </div>
 
@@ -303,6 +304,7 @@ function update() {
   $('secret').hidden = !(params(1).secret || (n2 && params(2).secret));
   for (const n of n2 ? [1, 2] : [1]) {
     const pv = '/wall/#' + params(n, true).p.toString();
+    if (n === 1) $('tab1').href = pv;
     if (pv === last[n]) continue;
     last[n] = pv; $('pv' + n).src = pv;     // only the fragment changes: the page re-reads it (and reloads itself for a new theme)
   }
@@ -390,6 +392,12 @@ const guess = /Mac/.test(ua) ? 'mac' : /Linux|X11/.test(ua) && !/Android/.test(u
 document.querySelector(`.tabs button[data-os="${guess}"]`).click();
 fillViews(1); fillViews(2);
 restore();
+// /setup/?theme=die (from the demo or a theme card) starts on that theme for screen 1
+{ const qt = new URLSearchParams(location.search).get('theme'); if (qt && qt in THEMES) { $('th1').value = qt; fillViews(1); } }
+// your own config, full screen: the preview itself goes full screen (Esc to come back)
+document.querySelectorAll('.fsb').forEach(b => b.onclick = () => {
+  const f = $('pv' + b.dataset.n); (f.requestFullscreen || f.webkitRequestFullscreen || (() => {})).call(f);
+});
 $('f').addEventListener('input', update);
 $('sample').addEventListener('change', update);
 update();
